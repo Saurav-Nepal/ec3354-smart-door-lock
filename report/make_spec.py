@@ -50,7 +50,7 @@ def CODE(text, caption, short=None):
     return b
 
 
-REPO = "https://github.com/sauravnepal/ec3354-smart-door-lock"
+REPO = "https://github.com/Saurav-Nepal/ec3354-smart-door-lock"
 VIDEO = "https://youtu.be/sm4rtL0ck26"
 
 members = [
