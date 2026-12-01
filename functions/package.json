@@ -1,0 +1,14 @@
+{
+  "name": "smartlock-functions",
+  "private": true,
+  "main": "lib/index.js",
+  "engines": { "node": "20" },
+  "scripts": { "build": "tsc", "typecheck": "tsc --noEmit", "deploy": "firebase deploy --only functions" },
+  "dependencies": {
+    "firebase-admin": "^12.7.0",
+    "firebase-functions": "^6.1.1",
+    "googleapis": "^144.0.0",
+    "node-ical": "^0.20.1"
+  },
+  "devDependencies": { "typescript": "^5.6.3" }
+}

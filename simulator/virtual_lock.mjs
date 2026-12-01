@@ -146,7 +146,7 @@ for (const s of scenario) {
   const deviceTime = `${SIM_DATE}T${s.time}${TZ}`;
   if (s.tamper) { log("TAMPER", "SW-420 vibration ×3 in 400 ms window → ALARM, buzzer 2 s", C.r); }
   else if (s.method === "fingerprint") log("R307", `finger detected · search → id=${USERS[s.user].templateId} score=${120 + Math.floor(Math.random() * 60)}`);
-  else if (s.method === "nfc" || s.method === "rfid") log("PN532", `card ${s.user ? USERS[s.user].card : "04:EE:00:11:2B:9A:10"} · DESFire AES auth ${s.user ? "OK" : "FAILED"}`);
+  else if (s.method === "nfc" || s.method === "rfid") log("PN532", `card ${s.user ? USERS[s.user].card : "04:EE:00:11:2B:9A:10"} · DESFire ${s.user ? "· UID in signed bundle" : "· not in bundle"}`);
   else if (s.method === "keypad") log("KEYPAD", `PIN entered (6 digits) · ${s.result === "granted" ? "match" : "no match"}`);
 
   if (s.result === "denied") failStreak++;

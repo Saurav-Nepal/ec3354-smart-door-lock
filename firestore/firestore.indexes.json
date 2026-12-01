@@ -1,0 +1,13 @@
+{
+  "indexes": [
+    { "collectionGroup": "events", "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "userRef", "order": "ASCENDING" }, { "fieldPath": "deviceTime", "order": "DESCENDING" }] },
+    { "collectionGroup": "events", "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "result", "order": "ASCENDING" }, { "fieldPath": "deviceTime", "order": "DESCENDING" }] },
+    { "collectionGroup": "alerts", "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "risk", "order": "DESCENDING" }] },
+    { "collectionGroup": "devices", "queryScope": "COLLECTION_GROUP",
+      "fields": [{ "fieldPath": "online", "order": "ASCENDING" }, { "fieldPath": "lastSeen", "order": "ASCENDING" }] }
+  ],
+  "fieldOverrides": []
+}

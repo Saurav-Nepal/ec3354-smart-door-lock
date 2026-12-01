@@ -1,0 +1,22 @@
+{
+  "train_events": 4002,
+  "val_events": 1007,
+  "normal_test_events": 1152,
+  "anomalies": 200,
+  "epochs": 120,
+  "final_val_loss": 0.008740708231925964,
+  "parameters": 774,
+  "tflite_int8_bytes": 3688,
+  "threshold_mse": 0.051598682776093495,
+  "detection_rate": 0.805,
+  "detection_by_type": {
+    "night_pin_burst": 1.0,
+    "unknown_card_burst": 1.0,
+    "method_switch_night": 0.22,
+    "tamper_attempt": 1.0
+  },
+  "false_alarm_rate_per_event": 0.006944444444444444,
+  "false_alarms_per_site_fortnight": 0.6666666666666666,
+  "int8_float_agreement": 1.0,
+  "host_int8_latency_us": 8.863417000000595
+}

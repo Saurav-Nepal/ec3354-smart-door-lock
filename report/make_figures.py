@@ -110,7 +110,7 @@ def firmware_tasks():
     for x, y, t in tasks:
         box(ax, x, y, 22, 16, t, fs=8.5)
     box(ax, 38, 60, 24, 22, "accessController\nprio 6 · core 1\n\nverify credential\nschedule + lockout\ndrive solenoid\nbuild event JSON", fs=8.5, fill=G2, lw=1.7)
-    box(ax, 38, 24, 24, 22, "tinymlTask\nprio 3 · core 1\n\nring buffer (64)\nfeature vector (24)\nTFLM invoke\nedgeScore", fs=8.5, fill=G2)
+    box(ax, 38, 24, 24, 22, "TinyML module\n(called by access)\n\nring buffer (64)\nfeature vector (24)\nTFLM invoke\nedgeScore", fs=8.5, fill=G2)
     box(ax, 76, 60, 22, 22, "netTask\nprio 4 · core 0\n\nWi-Fi + MQTT\nTLS session reuse\nheartbeat 60 s", fs=8.5)
     box(ax, 76, 24, 22, 22, "LittleFS outbox\n512 KB ring\n\nappend when offline\nreplay in order\non reconnect", fs=8.5, fill=G1)
     box(ax, 38, 3, 24, 11, "NVS: signed credential\nbundle v·n, expiry 24 h", fs=8, fill=G1)
@@ -361,8 +361,8 @@ def tinyml_pipeline():
     fig, ax = canvas(12, 4.6, 120, 46)
     steps = [("1 Collect", "Firestore export\n(events ≥ 200)\n+ BigQuery"), ("2 Features", "24-dim vector\nsin/cos hour,\none-hot method…"),
              ("3 Train", "Keras dense AE\nnormal events only\n80/20 split"), ("4 Threshold", "99.5th pct of\nval. reconstruction\nerror"),
-             ("5 Quantise", "TFLite converter\nfull-int8 PTQ\nrep. dataset"), ("6 Embed", "xxd → model.h\n≈ 18 KB in\nflash"),
-             ("7 Infer", "TFLM on ESP32-S3\n16 KB arena\nESP-NN kernels"), ("8 Act", "buzzer / hold /\npriority event\n+ edgeScore up")]
+             ("5 Quantise", "TFLite converter\nfull-int8 PTQ\nrep. dataset"), ("6 Embed", "model_data.cpp\n3.6 KB in\nflash"),
+             ("7 Infer", "TFLM on ESP32-S3\n16 KB arena\nint8 kernels"), ("8 Act", "buzzer / hold /\npriority event\n+ edgeScore up")]
     for i, (t, d) in enumerate(steps):
         x = 1 + i * 14.9
         fill = G1 if i < 5 else G2
@@ -371,8 +371,8 @@ def tinyml_pipeline():
         ax.text(x + 6.5, 21.5, d, ha="center", va="center", fontsize=7.2)
         if i < 7:
             arrow(ax, x + 13, 24, x + 14.9, 24)
-    ax.plot([1, 73.5], [40, 40], color="black", lw=0.8); ax.text(37, 42.5, "Off-device (Python 3.11, TensorFlow 2.15, Google Colab)", ha="center", fontsize=8)
-    ax.plot([75.5, 119], [40, 40], color="black", lw=0.8); ax.text(97, 42.5, "On-device (ESP-IDF 5.1, Arduino core 3)", ha="center", fontsize=8)
+    ax.plot([1, 73.5], [40, 40], color="black", lw=0.8); ax.text(37, 42.5, "Off-device (Python, TensorFlow 2.16, train_autoencoder.py)", ha="center", fontsize=8)
+    ax.plot([75.5, 119], [40, 40], color="black", lw=0.8); ax.text(97, 42.5, "On-device (Arduino-ESP32 2.0, PlatformIO)", ha="center", fontsize=8)
     arrow(ax, 112, 10, 8, 10, dashed=True, rad=0)
     ax.text(60, 5, "Nightly retrain on new labelled feedback → signed OTA model update when validation improves", ha="center", fontsize=7.8, style="italic")
     save(fig, "f12_tinyml_pipeline.png")

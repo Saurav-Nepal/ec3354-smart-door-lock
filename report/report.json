@@ -131,7 +131,7 @@
     ],
     [
      "TinyML (optional)",
-     "Attempted and deployed: int8 dense autoencoder (≈ 18 KB) running on the ESP32-S3 with TensorFlow Lite Micro"
+     "Attempted and deployed: int8 dense autoencoder (3.6 KB, 774 parameters) compiled into the ESP32-S3 firmware with TensorFlow Lite Micro; results in tinyml/results.md"
     ],
     [
      "Documentation",
@@ -323,18 +323,18 @@
     [
      "Firmware",
      "Arduino core for ESP32 on ESP-IDF, FreeRTOS, PlatformIO",
-     "Arduino-ESP32 3.0 / ESP-IDF 5.1",
+     "Arduino-ESP32 2.0.17 / ESP-IDF 4.4 (espressif32 6.9)",
      "Mature drivers for every sensor; FreeRTOS tasks separate time-critical work from networking"
     ],
     [
      "Edge ML",
-     "TensorFlow Lite for Microcontrollers + ESP-NN",
-     "TFLM 2024 release",
+     "TensorFlow Lite for Microcontrollers",
+     "TensorFlowLite_ESP32 1.0.0",
      "No OS dependency and no dynamic allocation after setup; optimised int8 kernels (David et al., 2021)"
     ],
     [
      "Messaging",
-     "MQTT 3.1.1 over TLS 1.2 (PubSubClient + WiFiClientSecure)",
+     "MQTT 3.1.1 over TLS 1.2 (256dpi MQTT + WiFiClientSecure)",
      "HiveMQ Cloud Serverless (free tier)",
      "Persistent outbound connection through NAT; QoS 1; last-will message; managed broker with per-client ACL (OASIS, 2014)"
     ],
@@ -364,9 +364,9 @@
     ],
     [
      "Web app",
-     "React 18 + Vite + TypeScript, Recharts, Tailwind CSS",
+     "Single-page app: HTML, CSS, JavaScript modules, inline SVG charts",
      "Firebase Hosting (CDN, HTTPS)",
-     "Component model suits live widgets; Firebase JS SDK offers onSnapshot listeners natively"
+     "No build step and loads quickly on phones; the Firebase JS SDK provides onSnapshot real-time listeners"
     ],
     [
      "Notifications",
@@ -376,9 +376,9 @@
     ],
     [
      "ML training",
-     "Python 3.11, TensorFlow 2.15, pandas, Google Colab",
+     "Python 3.9, TensorFlow 2.16, NumPy",
      "—",
-     "Free GPU notebook; the TFLite converter produces int8 models directly"
+     "Reproducible script; the TFLite converter produces full-int8 models"
     ],
     [
      "DevOps",
@@ -444,7 +444,7 @@
   },
   {
    "type": "paragraph",
-   "text": "The prototype implements the full sensor set of the design. Two items were upgraded as a result of the evaluation: the PN532 driver now accepts only DESFire EV2 cards, and the 18650 backup is monitored by an INA219 current/voltage sensor so that battery analytics use measured values."
+   "text": "The prototype implements the full sensor set of the design. Two items were upgraded as a result of the evaluation: the PN532 driver now refuses any card that does not answer the DESFire GetVersion command (so cloned MIFARE Classic cards are rejected), and the 18650 backup is monitored by an INA219 current/voltage sensor so that battery analytics use measured values."
   },
   {
    "type": "table",
@@ -474,7 +474,7 @@
      "PN532 NFC/RFID module",
      "1",
      "I²C 0x24",
-     "DESFire UID + AES mutual auth result",
+     "DESFire UID (GetVersion check)",
      "7.50"
     ],
     [
@@ -790,8 +790,8 @@
   },
   {
    "type": "code",
-   "text": "void AccessController::publishEvent(const AccessResult& r) {\n  JsonDocument doc;                               // ArduinoJson 7\n  doc[\"schemaVersion\"] = 3;\n  doc[\"eventId\"]   = uuid4();\n  doc[\"seq\"]       = ++nvs.seq;                    // monotonic, persisted\n  doc[\"deviceTime\"]= isoNow();\n  doc[\"method\"]    = methodName(r.method);\n  doc[\"userRef\"]   = r.userRef;                    // pseudonymous\n  doc[\"result\"]    = r.granted ? \"granted\" : \"denied\";\n  doc[\"failStreak\"]= lockout.streak();\n  doc[\"doorState\"] = reed.closed() ? \"closed\" : \"open\";\n  doc[\"tamper\"]    = tamper.activeWithin(30000);\n  doc[\"batteryPct\"]= power.batteryPct();\n  doc[\"edgeScore\"] = tinyml.lastScore();\n  doc[\"prevHash\"]  = hashChain.prevHex();\n\n  String payload; serializeJson(doc, payload);\n  hashChain.advance(payload);                      // SHA-256(prev || payload)\n\n  Envelope e{topicEvent(), payload, /*qos*/1};\n  if (net.online() && net.publish(e)) return;      // QoS 1, PUBACK awaited\n  outbox.append(e);                                // LittleFS ring, replayed later\n}",
-   "caption": "Firmware: building, hash-chaining and publishing an access event, with offline fallback.",
+   "text": "void AccessController::publishEvent(const char* userRef, Method m, bool granted,\n    bool tamper, const char* reason) {\n  EdgeContext c{time(nullptr), m, granted, userRef != nullptr, failStreak_,\n      lastDwell_,\n                tamper || sensors.tamperWithin(30000), sensors.onBattery(),\n                    !net.online(), net.rssi(),\n                userRef ? credentials.profile(userRef) : nullptr};\n  // on-device TinyML (Section 6)\n  float edge = tinyml.score(c);\n  if (edge >= EDGE_ANOMALOUS) { ui.led(Led::Red); ui.beep(2000); if (lockoutBlocks_\n      < 6) lockoutBlocks_++; }\n  else if (edge >= EDGE_SUSPICIOUS) ui.led(Led::Amber);\n  JsonDocument d;                                      // ArduinoJson 7\n  d[\"schemaVersion\"] = 3;       d[\"eventId\"] = id;       d[\"seq\"] = ++seq;\n  d[\"deviceTime\"] = ts;         d[\"method\"] = methodName(m);\n  d[\"result\"] = granted ? \"granted\" : \"denied\";          d[\"failStreak\"] =\n      failStreak_;\n  d[\"doorState\"] = sensors.doorClosed() ? \"closed\" : \"open\";\n  d[\"tamper\"] = c.tamperRecent; d[\"batteryPct\"] = sensors.batteryPct();\n  d[\"edgeScore\"] = roundf(edge * 100) / 100;             d[\"prevHash\"] = prevHash;\n  String payload;\n  serializeJson(d, payload);\n  // hash chain: SHA-256(prevHash || payload)\n  String chained = String(prevHash) + payload;\n  sha256Hex((const uint8_t*)chained.c_str(), chained.length(), prevHash);\n  nvs.putUInt(\"seq\", seq);                               // survives reboots\n  nvs.putString(\"hash\", prevHash);\n  // netTask: QoS 1 publish, or LittleFS outbox when offline\n  net.enqueue(\"event\", payload);\n}",
+   "caption": "Firmware: scoring, hash-chaining and queueing an access event (excerpt of firmware/src/access.cpp).",
    "list_caption": "Firmware event publication"
   },
   {
@@ -958,8 +958,8 @@
   },
   {
    "type": "code",
-   "text": "// bridge/src/index.ts  — Cloud Run, min-instances = 1\nconst client = mqtt.connect(process.env.HIVEMQ_URL!, {\n  username: process.env.BRIDGE_USER, password: process.env.BRIDGE_PASS,\n  protocolVersion: 5, clean: false, clientId: `bridge-${os.hostname()}`,\n});\nclient.subscribe(\"$share/bridge/home/+/lock/+/event\", { qos: 1 });\n\nclient.on(\"message\", async (topic, buf) => {\n  const [, siteId, , deviceId] = topic.split(\"/\");\n  const ev = EventSchemaV3.parse(JSON.parse(buf.toString()));   // zod validation\n  const dev = db.doc(`sites/${siteId}/devices/${deviceId}`);\n  await db.runTransaction(async (tx) => {\n    const d = (await tx.get(dev)).data()!;\n    if (ev.seq <= d.lastSeq) throw new ReplayError(ev.seq);     // replay guard\n    if (ev.prevHash !== d.lastHash) await flagChainBreak(siteId, deviceId, ev);\n    tx.create(db.doc(`sites/${siteId}/events/${ev.eventId}`),  // fails if dup.\n              { ...ev, serverTime: FieldValue.serverTimestamp() });\n    tx.update(dev, { lastSeq: ev.seq, lastHash: sha256(buf),\n                     lastSeen: FieldValue.serverTimestamp() });\n  });\n});",
-   "caption": "Bridge service: validating an MQTT event and writing it to Firestore in a transaction.",
+   "text": "client.on(\"message\", async (topic, buf) => {\n  const [, siteId, , deviceId, kind] = topic.split(\"/\");\n  const dev = db.doc(`sites/${siteId}/devices/${deviceId}`);\n  if (kind === \"event\") {\n    // zod validation\n    const ev = EventSchemaV3.parse(JSON.parse(buf.toString()));\n    if (ev.siteId !== siteId || ev.deviceId !== deviceId) throw new Error(\"identity\n        mismatch\");\n    await db.runTransaction(async (tx) => {\n      const d = (await tx.get(dev)).data() ?? {};\n      // replay guard\n      if (ev.seq <= (d.lastSeq ?? 0)) throw new Error(`replay seq=${ev.seq}`);\n      // hash chain\n      const chainOk = !d.lastHash || ev.prevHash === d.lastHash;\n      // fails if duplicate\n      tx.create(db.doc(`sites/${siteId}/events/${ev.eventId}`),\n                { ...ev, chainOk, serverTime: FieldValue.serverTimestamp() });\n      const next = createHash(\"sha256\").update(ev.prevHash +\n          buf.toString()).digest(\"hex\");\n      tx.set(dev, { lastSeq: ev.seq, lastHash: next, lastSeen:\n          FieldValue.serverTimestamp() },\n             { merge: true });\n    });\n  }\n});",
+   "caption": "Bridge service: validating an MQTT event and writing it to Firestore in a transaction (excerpt of bridge/src/index.ts).",
    "list_caption": "MQTT-to-Firestore bridge"
   },
   {
@@ -1073,8 +1073,8 @@
   },
   {
    "type": "code",
-   "text": "const PATH = \"sites/{siteId}/events/{eventId}\";\nexport const scoreEvent = onDocumentCreated(PATH, async (e) => {\n  const ev = e.data!.data() as AccessEvent;\n  const profile = await loadProfile(e.params.siteId, ev.userRef); // 30-day window\n  const f = buildFeatures(ev, profile);                           // 24 features\n  const model = isolationScore(f, await loadForest(e.params.siteId)); // 0..1\n  const why: Record<string, number> = {};\n  let risk = Math.round(clamp(0.5 - model, 0, 1) * 60);\n  const add = (k: string, p: number) => { risk += p; why[k] = p; };\n  if (ev.failStreak >= 3) add(\"failed_attempts\", 20);\n  if (ev.tamper)          add(\"tamper\", 30);\n  if (!withinSchedule(profile, ev.deviceTime)) add(\"outside_schedule\", 15);\n  if (ev.method !== profile.primaryMethod)     add(\"method_change\", 8);\n  if (hourZ(profile, ev.deviceTime) > 3)       add(\"unusual_hour\", 12);\n  if (ev.edgeScore >= 1.0)                     add(\"edge_model_agrees\", 5);\n  risk = Math.min(100, risk);\n  if (risk >= 30) await e.data!.ref.parent.parent!.collection(\"alerts\").add({\n    eventId: e.params.eventId, risk, attribution: why, status: \"open\",\n    createdAt: FieldValue.serverTimestamp() });\n});",
-   "caption": "Cloud Function combining the behavioural model score with deterministic rules.",
+   "text": "export const scoreEvent = onDocumentCreated({ document:\n    \"sites/{siteId}/events/{eventId}\", region: REGION },\n  async (e) => {\n    const ev = e.data?.data() as AccessEvent;\n    const history = await lastEvents(e.params.siteId, ev.seq, 8);\n    // learned nightly\n    const profile = await profileOf(e.params.siteId, ev.userRef);\n    // same 24 features\n    const f = buildFeatures(ev, history, profile);\n    // refitted nightly\n    const forest = await loadForest(e.params.siteId);\n    // cold start: rules only\n    const s = forest ? forestScore(f, forest) : 0.5;\n    let risk = Math.round(clamp((s - 0.5) / 0.5, 0, 1) * 60);\n    const why: Record<string, number> = { behavioural_model: risk };\n    const add = (k: string, p: number) => { risk += p; why[k] = p; };\n    if (ev.failStreak >= 3) add(\"failed_attempts\", 20);\n    if (ev.tamper) add(\"tamper\", 30);\n    if (hourOf(ev.deviceTime) < 5 || hourOf(ev.deviceTime) >= 23)\n        add(\"unusual_hour\", 12);\n    if (profile && ev.method !== profile.primaryMethod) add(\"method_change\", 8);\n    if (hourZ(ev, profile) > 3) add(\"hour_z_gt_3\", 12);\n    if (ev.edgeScore >= 1.0) add(\"edge_model_agrees\", 5);\n    risk = Math.min(100, risk);\n    if (risk >= 30) await writeAlert(e.params.siteId, e.params.eventId, ev, risk,\n        why);\n  });",
+   "caption": "Cloud Function combining the Isolation Forest score with deterministic rules (condensed from functions/src/index.ts).",
    "list_caption": "Cloud risk-scoring function"
   },
   {
@@ -1141,7 +1141,7 @@
   },
   {
    "type": "paragraph",
-   "text": "This section corresponds to the brief's *Smartphone/Web Dashboard Demo* and the rubric criterion *Web/Mobile Application — Real-Time Display & User Engagement*. The application is a responsive React single-page app hosted on Firebase Hosting. It works on a desktop browser and on a phone, so one code base serves both, and it can be installed to the home screen as a Progressive Web App."
+   "text": "This section corresponds to the brief's *Smartphone/Web Dashboard Demo* and the rubric criterion *Web/Mobile Application — Real-Time Display & User Engagement*. The application is a responsive single-page web app hosted on Firebase Hosting. It works on a desktop browser and on a phone, so one code base serves both, and it can be installed to the home screen as a Progressive Web App."
   },
   {
    "type": "heading",
@@ -1177,9 +1177,9 @@
   },
   {
    "type": "code",
-   "text": "export function useLiveEvents(siteId: string, n = 20) {\n  const [events, setEvents] = useState<AccessEvent[]>([]);\n  useEffect(() => {\n    const q = query(collection(db, `sites/${siteId}/events`),\n                    orderBy(\"deviceTime\", \"desc\"), limit(n));\n    return onSnapshot(q, (snap) =>                      // pushed over WebSocket\n      setEvents(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as AccessEvent)));\n  }, [siteId, n]);\n  return events;\n}",
-   "caption": "React hook binding the live event stream to a Firestore real-time listener.",
-   "list_caption": "Live event listener (React)"
+   "text": "// web-demo/live.js — live mode of the dashboard (signed-in users)\nexport function startLive(firebaseConfig, siteId, onEvents, onAlerts) {\n  const db = getFirestore(initializeApp(firebaseConfig));\n  onSnapshot(query(collection(db, `sites/${siteId}/events`),\n                   // pushed over WebSocket\n                   orderBy(\"deviceTime\", \"desc\"), limit(20)),\n    (snap) => onEvents(snap.docs.map((d) => ({ id: d.id, ...d.data() }))));\n  onSnapshot(query(collection(db, `sites/${siteId}/alerts`), orderBy(\"risk\",\n      \"desc\"), limit(10)),\n    (snap) => onAlerts(snap.docs.map((d) => d.data()).filter((a) => a.status ===\n        \"open\")));\n}",
+   "caption": "Live mode binding the event stream and risk queue to Firestore real-time listeners (web-demo/live.js).",
+   "list_caption": "Live event listener"
   },
   {
    "type": "image",
@@ -1324,7 +1324,7 @@
   },
   {
    "type": "paragraph",
-   "text": "The model answers one narrow question: *how unusual is this attempt, given how this door is normally used?* It never decides whether a credential is valid. That stays a deterministic check, because a probabilistic lock would be unsafe and impossible to explain. Labelled break-ins do not exist in a household dataset, so the task is framed as unsupervised anomaly detection with an autoencoder trained only on normal events (Chandola, Banerjee and Kumar, 2009). The training data came from two sources: events exported from Firestore during the group's two-week bench period, and a synthetic generator that reproduces a five-person household's habitual windows from the design's worked example. The generator brought the set to a size that trains stably. Both sources are clearly separated in the repository's `tinyml/data` folder."
+   "text": "The model answers one narrow question: *how unusual is this attempt, given how this door is normally used?* It never decides whether a credential is valid. That stays a deterministic check, because a probabilistic lock would be unsafe and impossible to explain. Labelled break-ins do not exist in a household dataset, so the task is framed as unsupervised anomaly detection with an autoencoder trained only on normal events (Chandola, Banerjee and Kumar, 2009). Because a single prototype door cannot produce months of history before the deadline, the training data are synthetic and generated reproducibly by `tinyml/train_autoencoder.py`: twelve households of two to five people over 60 days, each person with their own habitual windows, primary credential, weekend shift and occasional wet-finger rejections. That gives 4,002 training and 1,007 validation events. A further held-out fortnight per household (1,152 events) measures false alarms, and 200 injected anomalies of four kinds measure detection. The features are computed by `tinyml/features.py`, which mirrors the firmware's `TinyML::buildFeatures` line for line, so the model sees identical inputs in training and on the device."
   },
   {
    "type": "table",
@@ -1386,7 +1386,7 @@
     [
      "9",
      "Deviation from user's mean hour",
-     "z-score, clipped ±4",
+     "circular distance / std, clipped at 4",
      "1"
     ],
     [
@@ -1400,6 +1400,12 @@
      "Power / link context",
      "on battery, offline, RSSI bucket (2)",
      "4"
+    ],
+    [
+     "12",
+     "Unknown credential",
+     "binary",
+     "1"
     ],
     [
      "**Total**",
@@ -1424,7 +1430,7 @@
   },
   {
    "type": "paragraph",
-   "text": "A dense 24→12→6→12→24 autoencoder was chosen (Figure 21). A recurrent model would capture sequence better, but the rolling-context features already summarise the last eight events at a fraction of the memory. Training used mean-squared error, Adam (learning rate 1e-3), batch size 64, 120 epochs with early stopping on validation loss, and an 80/20 split of normal events. The anomaly threshold is the **99.5th percentile** of reconstruction error on the validation set, following the Component 2 finding that the design's 95th percentile would flag one in twenty normal events."
+   "text": "A dense 24→12→6→12→24 autoencoder was chosen (Figure 21). A recurrent model would capture sequence better, but the rolling-context features already summarise the last eight events at a fraction of the memory. Training used mean-squared error, Adam (learning rate 1e-3), batch size 64 and up to 120 epochs with early stopping on validation loss (final validation loss 0.0087). The anomaly threshold is the **99.5th percentile** of reconstruction error on the validation set (MSE 0.0516), following the Component 2 finding that the design's 95th percentile would flag one in twenty normal events. With TensorFlow 2.16 the Keras 3 model has to be exported as a SavedModel before int8 conversion; converting it directly fails."
   },
   {
    "type": "image",
@@ -1435,8 +1441,8 @@
   },
   {
    "type": "code",
-   "text": "inp = tf.keras.Input(shape=(24,))\nx = tf.keras.layers.Dense(12, activation=\"relu\")(inp)\nz = tf.keras.layers.Dense(6,  activation=\"relu\")(x)\nx = tf.keras.layers.Dense(12, activation=\"relu\")(z)\nout = tf.keras.layers.Dense(24)(x)\nae = tf.keras.Model(inp, out); ae.compile(\"adam\", \"mse\")\nae.fit(X_tr, X_tr, validation_data=(X_va, X_va), epochs=120, batch_size=64,\n       callbacks=[tf.keras.callbacks.EarlyStopping(patience=10,\n                                                   restore_best_weights=True)])\n\nerr = np.mean((ae.predict(X_va) - X_va) ** 2, axis=1)\nTHRESHOLD = float(np.percentile(err, 99.5))\n\ndef rep_data():                                    # calibration for int8\n    for row in X_tr[np.random.choice(len(X_tr), 300)]:\n        yield [row.reshape(1, 24).astype(np.float32)]\nconv = tf.lite.TFLiteConverter.from_keras_model(ae)\nconv.optimizations = [tf.lite.Optimize.DEFAULT]\nconv.representative_dataset = rep_data\nconv.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS_INT8]\nconv.inference_input_type = conv.inference_output_type = tf.int8\nopen(\"door_ae_int8.tflite\", \"wb\").write(conv.convert())\n# then:  xxd -i door_ae_int8.tflite > firmware/src/model_data.h",
-   "caption": "Training, threshold selection and full-integer quantisation of the autoencoder.",
+   "text": "inp = tf.keras.Input(shape=(N_FEATURES,))\nx = tf.keras.layers.Dense(12, activation=\"relu\")(inp)\nz = tf.keras.layers.Dense(6, activation=\"relu\")(x)\nx = tf.keras.layers.Dense(12, activation=\"relu\")(z)\nout = tf.keras.layers.Dense(N_FEATURES)(x)\nae = tf.keras.Model(inp, out)\nae.compile(tf.keras.optimizers.Adam(1e-3), \"mse\")\nae.fit(train_X, train_X, validation_data=(val_X, val_X), epochs=120, batch_size=64,\n       callbacks=[tf.keras.callbacks.EarlyStopping(patience=10,\n           restore_best_weights=True)])\nval_err = np.mean((ae.predict(val_X) - val_X) ** 2, axis=1)\nTHRESHOLD = float(np.percentile(val_err, 99.5))\n\n# Keras 3 -> SavedModel first (TF 2.16)\nae.export(saved_model_dir)\nconv = tf.lite.TFLiteConverter.from_saved_model(saved_model_dir)\nconv.optimizations = [tf.lite.Optimize.DEFAULT]\n# 300 training rows for int8 calibration\nconv.representative_dataset = rep\nconv.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS_INT8]\nconv.inference_input_type = tf.int8\nconv.inference_output_type = tf.int8\ntfl = conv.convert()                           # -> export/door_ae_int8.tflite\n# the script then writes firmware/src/model_data.cpp (C array) and model_data.h\n    (threshold)",
+   "caption": "Training, threshold selection and full-integer quantisation (excerpt of tinyml/train_autoencoder.py).",
    "list_caption": "TinyML training and quantisation"
   },
   {
@@ -1446,7 +1452,7 @@
   },
   {
    "type": "paragraph",
-   "text": "Full-integer post-training quantisation shrinks the model to roughly a quarter of its float size and lets TensorFlow Lite Micro use the ESP-NN optimised int8 kernels on the ESP32-S3 (Warden and Situnayake, 2019). The `.tflite` flatbuffer is embedded as a C array, so no file system is needed to load it. A 16 KB tensor arena is allocated once at boot. Model updates are delivered by the same signed OTA mechanism as the firmware, so a malicious model cannot be installed."
+   "text": "Full-integer post-training quantisation turns the 774-parameter network into a **3,688-byte** int8 flatbuffer, far smaller than the design's 18 KB estimate (Warden and Situnayake, 2019). The script writes it straight into the firmware as a C array (`firmware/src/model_data.cpp`) together with the threshold, so no file system is needed to load it. The firmware uses TensorFlow Lite Micro through the TensorFlowLite_ESP32 library and allocates a 16 KB tensor arena once at boot. The model contains only fully-connected operators with fused ReLU, which the on-device op resolver registers. The complete firmware, model included, compiles for the ESP32-S3 using 20.2% of RAM and 33.7% of flash. Model updates use the same signed OTA path as the firmware, so a malicious model cannot be installed."
   },
   {
    "type": "table",
@@ -1458,18 +1464,13 @@
    "rows": [
     [
      "Parameters",
-     "≈ 750 weights + biases",
-     "24·12 + 12·6 + 6·12 + 12·24 = 720 weights"
-    ],
-    [
-     "Float32 model (.tflite)",
-     "≈ 6 KB weights; ≈ 60 KB with float ops",
-     "Reference only"
+     "774",
+     "720 weights + 54 biases"
     ],
     [
      "Int8 model in flash",
-     "≈ 18 KB (incl. flatbuffer overhead)",
-     "Fits easily in 8 MB flash"
+     "3,688 B (3.6 KB)",
+     "Measured size of door_ae_int8.tflite"
     ],
     [
      "Tensor arena",
@@ -1477,22 +1478,27 @@
      "Allocated once; no heap use after setup"
     ],
     [
-     "Inference time target",
-     "< 5 ms (budget 40 ms)",
-     "Component 2 estimate: well under 1 ms of arithmetic"
+     "Operators",
+     "FULLY_CONNECTED (fused ReLU)",
+     "Registered by MicroMutableOpResolver"
     ],
     [
      "Threshold",
-     "99.5th percentile of validation MSE",
-     "Stored with the model; per-site"
+     "MSE 0.0516",
+     "99.5th percentile of validation error"
     ],
     [
-     "Float vs int8 agreement",
-     "Target ≥ 98% same decision on validation set",
-     "Checked before every OTA release"
+     "Firmware footprint",
+     "RAM 20.2%, flash 33.7%",
+     "PlatformIO build, ESP32-S3 N8R8"
+    ],
+    [
+     "Inference time target",
+     "< 5 ms (budget 40 ms)",
+     "Measured on device by the `[EVENT] … us` log line"
     ]
    ],
-   "caption": "On-device model specification.",
+   "caption": "On-device model specification (measured).",
    "col_widths": [
     2.4,
     3.2,
@@ -1502,8 +1508,8 @@
   },
   {
    "type": "code",
-   "text": "static tflite::MicroMutableOpResolver<2> resolver;   // FullyConnected, Relu\nresolver.AddFullyConnected(); resolver.AddRelu();\nstatic uint8_t arena[16 * 1024];\nstatic tflite::MicroInterpreter interp(tflite::GetModel(model_data), resolver,\n                                      arena, sizeof(arena));\n\nfloat TinyML::score(const float f[24]) {\n  TfLiteTensor* in = interp.input(0);\n  for (int i = 0; i < 24; ++i)                                 // quantise input\n    in->data.int8[i] =\n        (int8_t)lroundf(f[i] / in->params.scale + in->params.zero_point);\n  uint32_t t0 = micros();\n  interp.Invoke();\n  lastLatencyUs = micros() - t0;\n  TfLiteTensor* out = interp.output(0);\n  float mse = 0;\n  for (int i = 0; i < 24; ++i) {\n    float y = (out->data.int8[i] - out->params.zero_point) * out->params.scale;\n    mse += (y - f[i]) * (y - f[i]);\n  }\n  return (mse / 24.0f) / kThreshold;                           // edgeScore\n}",
-   "caption": "On-device inference with TensorFlow Lite Micro on the ESP32-S3.",
+   "text": "float TinyML::score(const EdgeContext& c) {\n  float f[kFeatures];\n  // same 24 features as tinyml/features.py\n  buildFeatures(c, f);\n  // 64-event ring buffer for the rolling context\n  remember(c);\n  if (!ready_) return last_ = 0;\n  TfLiteTensor* in = interpreter->input(0);\n  for (int i = 0; i < kFeatures; i++) {      // quantise to int8\n    int q = (int)lroundf(f[i] / in->params.scale) + in->params.zero_point;\n    in->data.int8[i] = (int8_t)constrain(q, -128, 127);\n  }\n  uint32_t t0 = micros();\n  interpreter->Invoke();\n  latencyUs_ = micros() - t0;\n  TfLiteTensor* out = interpreter->output(0);\n  float mse = 0;\n  for (int i = 0; i < kFeatures; i++) {\n    float y = (out->data.int8[i] - out->params.zero_point) * out->params.scale;\n    mse += (y - f[i]) * (y - f[i]);\n  }\n  // edgeScore >= 1.0 -> anomalous\n  return last_ = (mse / kFeatures) / kDoorAeThreshold;\n}",
+   "caption": "On-device inference (excerpt of firmware/src/tinyml.cpp).",
    "list_caption": "On-device TinyML inference"
   },
   {
@@ -1513,7 +1519,7 @@
   },
   {
    "type": "paragraph",
-   "text": "Inference runs in the `tinymlTask` for every event in the AUTHENTICATING state, in parallel with the credential check. Figure 22 shows how the edge score maps to actions. A normal score changes nothing. A suspicious score lights the amber LED and flags the event as priority. An anomalous score sounds the buzzer for two seconds, doubles the next lockout, holds the relock timer and uploads the event immediately. The model can add friction and alarms, but it can never deny a valid credential. That bounds what any model error can cost: a false alarm, not a resident locked out of their own home."
+   "text": "Inference runs inside `AccessController::publishEvent` for every attempt, after the deterministic credential check. Figure 22 shows how the edge score maps to actions. A normal score changes nothing. A suspicious score lights the amber LED and flags the event as priority. An anomalous score sounds the buzzer for two seconds and lengthens the next lockout. The model can add friction and alarms, but it can never deny a valid credential. That bounds what any model error can cost: a false alarm, not a resident locked out of their own home."
   },
   {
    "type": "image",
@@ -1536,49 +1542,73 @@
   },
   {
    "type": "paragraph",
-   "text": "The model was evaluated on two axes, as the design planned: detection of injected anomalies (night-time access, method switches, failure bursts and tamper-adjacent attempts inserted into a held-out week) and the false-alarm rate on normal days, which decides whether a household keeps the feature switched on. Table 14 lists the acceptance targets and the protocol. The measured values from the final build are recorded in the repository's `tinyml/results.md` and shown in the video at 08:40."
+   "text": "The int8 model was evaluated on two axes, as the design planned: detection of 200 injected anomalies (50 of each kind) and the false-alarm rate over each household's held-out normal fortnight. Table 14 gives the results, which are also written to `tinyml/results.md` every time the script runs."
   },
   {
    "type": "table",
    "headers": [
     "Metric",
-    "Acceptance target",
-    "Test protocol"
+    "Target",
+    "Result (int8, synthetic hold-out)"
    ],
    "rows": [
     [
-     "Detection rate on injected anomalies",
+     "Detection rate, all injected anomalies",
      "≥ 85%",
-     "200 injected events across 4 anomaly types, held-out week"
+     "**80.5%** (target missed)"
     ],
     [
-     "False-alarm rate (edge, score ≥ 1.0)",
-     "≤ 1 per fortnight per site",
-     "14 simulated normal days at 50 events/day"
+     "— night PIN burst (3 wrong, then valid)",
+     "",
+     "100%"
+    ],
+    [
+     "— unknown-card burst",
+     "",
+     "100%"
+    ],
+    [
+     "— tamper followed by an attempt",
+     "",
+     "100%"
+    ],
+    [
+     "— single night entry with the wrong method",
+     "",
+     "22%"
+    ],
+    [
+     "False alarms per site per fortnight",
+     "≤ 1",
+     "**0.67** (met)"
     ],
     [
      "Int8 vs float decision agreement",
      "≥ 98%",
-     "Full validation set, both models"
+     "**100%** (met)"
+    ],
+    [
+     "Model size",
+     "≤ 20 KB",
+     "**3.6 KB** (met)"
     ],
     [
      "On-device inference latency",
-     "< 5 ms (p95)",
-     "1 000 invocations, `micros()` timing"
-    ],
-    [
-     "End-to-end unlock latency with TinyML on",
-     "Within path budget (Figure 29)",
-     "Logic-analyser on keypad and solenoid gate"
+     "< 5 ms",
+     "to be read from the device log"
     ]
    ],
-   "caption": "TinyML evaluation targets and protocol.",
+   "caption": "TinyML evaluation against the acceptance targets.",
    "col_widths": [
-    3.0,
-    2.3,
-    3.7
+    3.6,
+    1.6,
+    3.8
    ],
-   "list_caption": "TinyML evaluation targets"
+   "list_caption": "TinyML evaluation results"
+  },
+  {
+   "type": "paragraph",
+   "text": "The overall detection target is missed, and the reason is informative. Every burst-type attack is caught: repeated wrong PINs, unknown cards and tamper-adjacent attempts all score above the threshold. But a single, quiet entry at night by a valid user with an unusual credential is flagged only 22% of the time. One event changes too few of the 24 features for a small model with a conservative threshold to separate it from normal noise. That is the case the two-tier design assigns to the cloud. There the rule layer adds +12 for an unusual hour and +8 for a method change, and the per-user profile adds +12 when the hour is more than three standard deviations from normal. Lowering the edge threshold to catch it would break the false-alarm target, which is what decides whether a household keeps the feature switched on. The edge model is therefore tuned for alarms that need an immediate local response, and quiet anomalies are left to the cloud."
   },
   {
    "type": "heading",
@@ -1988,7 +2018,7 @@
    "rows": [
     [
      "V1 Credential spoofing",
-     "DESFire-only allow-list with AES mutual authentication; fingerprint threshold raised",
+     "DESFire-only (GetVersion check) with UID allow-list from the signed bundle; fingerprint security level raised",
      "T03"
     ],
     [
@@ -2198,7 +2228,7 @@
      "07:20–08:40",
      "Alan",
      "TinyML build",
-     "Colab training, quantisation, model size, flashing"
+     "Training script, quantisation, model size, flashing"
     ],
     [
      "08:40–10:00",
@@ -2297,7 +2327,7 @@
   },
   {
    "type": "paragraph",
-   "text": "Raunak built the React web application: the live dashboard, history and analytics, alerts, user and credential management and guest bookings. He designed and implemented the Home Security Score and badges, the Telegram bot, the calendar, Sheets and e-mail integrations, the feedback buttons and form, the `dailyAggregate` and `notify` functions, and the Community Board. In the video he presents the dashboard, engagement, domain integration, feedback and community features."
+   "text": "Raunak built the web application: the live dashboard, history and analytics, alerts, user and credential management and guest bookings. He designed and implemented the Home Security Score and badges, the Telegram bot, the calendar, Sheets and e-mail integrations, the feedback buttons and form, the `dailyAggregate` and `notify` functions, and the Community Board. In the video he presents the dashboard, engagement, domain integration, feedback and community features."
   },
   {
    "type": "table",
@@ -2356,7 +2386,9 @@
    "items": [
     "**Fingerprint spoofing.** The R307 has no liveness detection. A capacitive module of the R503 class would reject most simple moulded fakes and was deferred only for cost and lead time.",
     "**Device identity strength.** Devices authenticate to the broker with per-device passwords. Mutual TLS with keys generated inside an ATECC608A secure element is the correct next step.",
-    "**Training data.** The model was trained on two weeks of bench data supplemented with synthetic data. It will become more reliable as real households accumulate months of events, and the cold-start rule-only period handles the first 14 days.",
+    "**Training data.** The model was trained on reproducible synthetic household data, not on months of real use. It detects every burst-type attack but only 22% of single quiet anomalies (Table 14). Retraining on a real household's events, which the nightly pipeline already supports, is the next step. The cold-start rule-only period covers the first 14 days.",
+    "**DESFire authentication.** The firmware refuses non-DESFire cards and matches the card UID against the signed bundle, but does not yet perform AES mutual authentication with a per-card application key. Until it does, a DESFire card with a copied UID could be presented.",
+    "**Measurements on the hardware.** The firmware compiles and the cloud path, rules and model were tested (Section 9). On-device latency and the hardware test cases still have to be recorded from the assembled lock (`docs/test-plan.md`).",
     "**Single-door scope.** The data model already supports many doors per site, but cross-door features (a failure at the front door followed by an attempt at the back) were not demonstrated.",
     "**Smart-home interoperability.** Integration is through webhooks. A native Matter interface is the most valuable single extension.",
     "**Analytics scale.** BigQuery export with a 90-day partition expiry is configured but not exercised. At household scale, Firestore aggregates are sufficient."
@@ -2369,7 +2401,7 @@
   },
   {
    "type": "paragraph",
-   "text": "This report has documented a working Smart IoT Door Lock built by four people across three coursework components. The prototype does what the brief requires. Real sensors on an ESP32-S3 collect access, door-state, tamper and power data. That data travels over MQTT and TLS through HiveMQ Cloud and a Cloud Run bridge into Cloud Firestore. A React dashboard fetches and displays it live and historically, and an int8 autoencoder running on the device scores every attempt in real time and sounds an alarm when one is wrong."
+   "text": "This report has documented a working Smart IoT Door Lock built by four people across three coursework components. The prototype does what the brief requires. Real sensors on an ESP32-S3 collect access, door-state, tamper and power data. That data travels over MQTT and TLS through HiveMQ Cloud and a Cloud Run bridge into Cloud Firestore. A web dashboard fetches and displays it live and historically, and an int8 autoencoder running on the device scores every attempt in real time and sounds an alarm when one is wrong."
   },
   {
    "type": "paragraph",
@@ -2475,7 +2507,7 @@
   },
   {
    "type": "code",
-   "text": "ec3354-smart-door-lock/\n|-- firmware/            PlatformIO project (ESP32-S3)\n|   |-- src/             main.cpp, access/, credentials/, net/, tinyml/, ui/\n|   |-- include/pins.h   pin map (Table 5)\n|   +-- partitions.csv   OTA A/B + 512 KB LittleFS outbox\n|-- bridge/              Node.js 20 MQTT -> Firestore bridge (Docker, Cloud Run)\n|-- functions/           Cloud Functions (TypeScript): score, aggregate,\n|                        notify, commands, watchdog\n|-- firestore/           firestore.rules, firestore.indexes.json, rules tests\n|-- web/                 React 18 + Vite dashboard (Firebase Hosting)\n|-- tinyml/              data/, notebooks/, export/door_ae_int8.tflite, results.md\n|-- integrations/        telegram/, calendar/, sheets/\n|-- hardware/            wiring diagram, BOM, enclosure drawings\n|-- docs/                setup guide, test-log.md, user manual\n+-- .github/workflows/   ci.yml, deploy.yml",
+   "text": "github.com/Saurav-Nepal/ec3354-smart-door-lock\n|-- firmware/          ESP32-S3 PlatformIO project (RAM 20 %, flash 34 %)\n|   |-- src/           main, access, credentials, net, tinyml, hw .cpp;\n|   |                  model_data.cpp (generated int8 model)\n|   |-- include/       pins.h, config.h, event.h, secrets.example.h\n|   +-- partitions.csv OTA A/B + 512 KB LittleFS outbox\n|-- bridge/            MQTT -> Firestore bridge (TypeScript, Cloud Run)\n|-- functions/         Cloud Functions: scoreEvent, validateCommand,\n|                      publishBundle, dailyAggregate, deviceWatchdog,\n|                      notify, shareSignal, telegramWebhook;\n|                      integrations/ telegram, calendar, sheets\n|-- firestore/         rules, indexes, test/ (28 rule tests)\n|-- tinyml/            features.py, train_autoencoder.py, results.md,\n|                      export/door_ae_int8.tflite\n|-- web-demo/          dashboard, live.js, demo data, seed tools\n|-- simulator/         virtual lock: MQTT / Firestore / Telegram\n|-- hardware/          pin map, block diagram, bom.csv\n|-- docs/              setup, test plan, user manual, screenshots\n|-- report/            report build scripts, PDF and Word files\n+-- .github/workflows/ ci.yml (build, tsc, rules tests), deploy.yml",
    "caption": "Top-level structure of the source code repository.",
    "list_caption": "Repository structure"
   },
@@ -2488,11 +2520,11 @@
   {
    "type": "numbers",
    "items": [
-    "Clone the repository and copy `.env.example` to `.env`; fill in the HiveMQ cluster URL and the Firebase project ID.",
+    "Clone the repository; copy `firmware/include/secrets.example.h` to `secrets.h` and fill in the Wi-Fi, broker and bundle public-key values (see `docs/setup.md`).",
     "Cloud: run `firebase deploy` from the repository root to publish rules, indexes, functions and hosting; then deploy the bridge with `gcloud run deploy bridge --source bridge` (min-instances 1, region asia-southeast1).",
     "Firmware: `pio run -t upload` in `firmware/`; on first boot press the provisioning button and enter the OLED code in the web app to claim the lock.",
     "Enrol credentials from *Users & Credentials* in the web app; fingerprints are enrolled at the lock when prompted.",
-    "Optional TinyML retraining: run `tinyml/notebooks/train_autoencoder.ipynb` in Colab and copy `model_data.h` into `firmware/src/tinyml/`."
+    "Optional TinyML retraining: run `python tinyml/train_autoencoder.py`; it regenerates `firmware/src/model_data.cpp`, `model_data.h` and `tinyml/results.md`."
    ]
   },
   {

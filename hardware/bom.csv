@@ -1,0 +1,14 @@
+item,qty,unit_usd,purpose
+ESP32-S3-DevKitC-1 N8R8,1,9.00,controller and TinyML host
+R307 optical fingerprint module,1,14.00,biometric credential
+PN532 NFC/RFID module,1,7.50,card and phone credential
+MIFARE DESFire EV2 cards,5,1.60,user credentials
+4x4 membrane keypad,1,2.00,6-digit PIN entry
+Reed switch + magnet,1,1.00,door state
+SW-420 vibration sensor,1,1.20,tamper detection
+12 V solenoid + IRLZ44N + 1N4007,1,9.50,bolt actuation
+0.96in SSD1306 OLED,1,3.00,prompts and status
+INA219 current/voltage sensor,1,2.50,battery monitoring
+Piezo buzzer + LEDs + button,1,1.00,local feedback
+12 V 2 A PSU + LM2596 + 18650 + TP4056,1,9.00,power and backup
+Door panel + enclosure + wiring,1,10.00,demonstration rig

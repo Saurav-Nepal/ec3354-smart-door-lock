@@ -1,0 +1,56 @@
+rules_version = '2';
+// Smart IoT Door Lock — Cloud Firestore security rules (Code Listing 4 of the report).
+// Devices never write here directly: the bridge and Cloud Functions use the Admin SDK.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function role(siteId) {
+      return get(/databases/$(database)/documents/memberships/$(request.auth.uid)).data[siteId];
+    }
+    function isAdmin(siteId)    { return request.auth != null && role(siteId) == 'admin'; }
+    function isResident(siteId) { return request.auth != null && role(siteId) == 'resident'; }
+    function isMember(siteId)   { return isAdmin(siteId) || isResident(siteId); }
+    function hasMfa()           { return request.auth.token.firebase.sign_in_second_factor != null; }
+
+    match /memberships/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+    match /sites/{siteId} {
+      allow read: if isMember(siteId);
+      allow update: if isAdmin(siteId) && hasMfa();
+
+      match /events/{eventId} {
+        allow read: if isAdmin(siteId) ||
+                    (isResident(siteId) && resource.data.userRef == request.auth.token.uref);
+        allow create, update, delete: if false;                 // append-only, Admin SDK only
+      }
+      match /alerts/{alertId} {
+        allow read: if isMember(siteId);
+        allow update: if isMember(siteId)                         // feedback buttons only
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['feedback', 'feedbackBy', 'status'])
+          && request.resource.data.feedbackBy == request.auth.uid;
+      }
+      match /commands/{cmdId} {
+        allow create: if isAdmin(siteId) && hasMfa()
+          && request.resource.data.action in ['unlock', 'lockdown', 'refreshBundle']
+          && request.resource.data.issuedBy == request.auth.uid
+          && request.resource.data.status == 'pending';
+        allow read: if isAdmin(siteId);
+      }
+      match /daily/{day}        { allow read: if isMember(siteId); }
+      match /users/{userRef}    { allow read: if isMember(siteId); allow write: if isAdmin(siteId) && hasMfa(); }
+      match /credentials/{id}   { allow read, write: if isAdmin(siteId) && hasMfa(); }
+      match /devices/{deviceId}/{rest=**} { allow read: if isMember(siteId); allow write: if false; }
+      match /models/{doc}       { allow read, write: if false; }
+    }
+    match /community/{postId} {
+      allow read: if request.auth != null;
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['helpful'])
+        && request.resource.data.helpful == resource.data.helpful + 1;
+    }
+    match /feedback/{id} {
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+    }
+  }
+}

@@ -14,12 +14,18 @@ with Telegram alerts.
 
 ## Repository layout
 
-| Folder | What it contains |
-|---|---|
-| `simulator/` | Virtual lock that stands in for the ESP32-S3 and drives the real pipeline: MQTT publishes to HiveMQ, writes to Firestore, Telegram alerts. Scenario, delays and times are editable at the top of `virtual_lock.mjs`. |
-| `web-demo/` | The web dashboard (`index.html`), the demonstration dataset generator, Firestore seed scripts, and the Firestore read-back tool. |
-| `report/` | Scripts that generate every diagram and build the report (PDF + Word), plus the final report itself. |
-| `docs/screenshots/` | Live captures used as evidence. |
+| Folder | What it contains | Checked |
+|---|---|---|
+| `firmware/` | ESP32-S3 PlatformIO project: credentials (R307, PN532, keypad), access state machine, MQTT QoS 1 + LittleFS outbox, signed bundles/commands (Ed25519), TinyML inference | compiles (RAM 20 %, flash 34 %) |
+| `tinyml/` | Feature builder, training / quantisation script, int8 model, `results.md` | trained; 3.6 KB int8 model |
+| `functions/` | Cloud Functions: risk scoring (Isolation Forest + rules), signed commands and bundles, daily aggregates, watchdog, notifications, Telegram / Calendar / Sheets integrations | `tsc --noEmit` clean |
+| `bridge/` | MQTT → Firestore bridge for Cloud Run: schema validation, replay guard, hash-chain check | `tsc --noEmit` clean |
+| `firestore/` | Security rules, indexes, 28 rule tests | 28/28 pass in the emulator |
+| `web-demo/` | Dashboard (deployed to https://iot-final-sem.web.app), live mode, demo dataset, seed and read-back tools | deployed |
+| `simulator/` | Virtual lock that drives the real MQTT / Firestore / Telegram path | run end to end |
+| `hardware/` | Pin map, block diagram, bill of materials | — |
+| `docs/` | Setup guide, test plan and log, user manual, screenshots | — |
+| `report/` | Report build scripts, figures, final PDF and Word report | — |
 
 ## Pipeline
 
@@ -43,11 +49,17 @@ TELEGRAM_BOT_TOKEN=... TELEGRAM_CHAT_ID=... node virtual_lock.mjs night   # with
 # 3. Load the demonstration dataset into Firestore
 cd web-demo && npm install && node seed_firestore_rest.mjs iot-final-sem
 
-# 4. Rebuild the report
-cd report && python3 make_figures.py && python3 make_spec.py
+# 4. Firmware
+pio run -d firmware                      # build; add -t upload to flash
+
+# 5. TinyML
+python tinyml/train_autoencoder.py        # retrains, regenerates firmware/src/model_data.*
+
+# 6. Security-rule tests (needs Java)
+firebase emulators:exec --only firestore --project demo-smartlock "node --test firestore/test/rules.test.mjs"
 ```
 
-See `simulator/README.md` for the screenshot guide.
+See `docs/setup.md` for full deployment and `simulator/README.md` for the screenshot guide.
 
 ## Notes
 - The demonstration dataset (`web-demo/seed.json`) is synthetic: a five-person household over 14 days with injected anomalies.

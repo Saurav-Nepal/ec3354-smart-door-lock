@@ -4,3 +4,10 @@ node_modules/
 .DS_Store
 .env
 service-account*.json
+firmware/.pio/
+firmware/include/secrets.h
+functions/lib/
+bridge/dist/
+tinyml/__pycache__/
+*.pyc
+firestore-debug.log
