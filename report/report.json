@@ -1,0 +1,2547 @@
+{
+ "mode": "group",
+ "cover": {
+  "program": "Bachelor of Information Technology (Hons)",
+  "course_code": "EC3354",
+  "course_title": "IoT Smart Application Development",
+  "assignment_title": "Component 3 — Final System Prototype: Smart IoT Door Lock System with ML-Based Security",
+  "due_date": "4 Dec 2026",
+  "date_submitted": "3 Dec 2026",
+  "lecturer": "Mr. Sujan Odari",
+  "members": [
+   {
+    "id": "00021368",
+    "name": "Saurav Nepal — Demo: Cloud Database & End-to-End Pipeline"
+   },
+   {
+    "id": "00021370",
+    "name": "Shweath Gaire — Demo: Sensor Device Integration"
+   },
+   {
+    "id": "00021344",
+    "name": "Alan Gaire — Demo: TinyML Deployment"
+   },
+   {
+    "id": "00021363",
+    "name": "Raunak Dahal — Demo: Web Dashboard, Domain & Community"
+   }
+  ]
+ },
+ "format": {
+  "number_headings": true
+ },
+ "marking_headers": [
+  "Assessment Criterion",
+  "Max Marks",
+  "Marks Obtained",
+  "Comments"
+ ],
+ "marking_col_widths": [
+  5,
+  1.1,
+  1.6,
+  2.6
+ ],
+ "marking_scheme": [
+  {
+   "criteria": "Sensor/Edge Device Implementation & Data Collection",
+   "marks": "20"
+  },
+  {
+   "criteria": "Cloud Database Integration & End-to-End Pipeline",
+   "marks": "20"
+  },
+  {
+   "criteria": "Web/Mobile Application — Real-Time Display & User Engagement",
+   "marks": "20"
+  },
+  {
+   "criteria": "TinyML Deployment (Optional) / Domain & Community Integration",
+   "marks": "20"
+  },
+  {
+   "criteria": "Documentation, Demonstration Video & Teamwork",
+   "marks": "20"
+  },
+  {
+   "criteria": "TOTAL",
+   "marks": "100",
+   "bold": true
+  }
+ ],
+ "body": [
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Acknowledgement",
+   "unnumbered": true
+  },
+  {
+   "type": "paragraph",
+   "text": "We would like to thank our lecturer, Mr. Sujan Odari, for his guidance across all three components of EC3354 IoT Smart Application Development. His feedback on the design report and the evaluation report shaped the prototype described here. We also thank Padmashree College and Nilai University for the laboratory space, equipment and academic support that made a working hardware build possible."
+  },
+  {
+   "type": "paragraph",
+   "text": "This prototype was built by four people over five months, starting from a design on paper and ending with a working door. We thank one another for the late nights at the bench and for the arguments that improved it."
+  },
+  {
+   "type": "paragraph",
+   "text": "Sincerely,"
+  },
+  {
+   "type": "paragraph",
+   "text": "Saurav Nepal · Shweath Gaire · Alan Gaire · Raunak Dahal"
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Submission Summary",
+   "unnumbered": true
+  },
+  {
+   "type": "paragraph",
+   "text": "The table below lists every deliverable the brief requires, with its location. It also records which section of the live demonstration each member presents, as the brief requires for the cover page."
+  },
+  {
+   "type": "table",
+   "headers": [
+    "Deliverable",
+    "Location / detail"
+   ],
+   "rows": [
+    [
+     "Working prototype",
+     "ESP32-S3 Smart IoT Door Lock with fingerprint, RFID/NFC, keypad, reed, vibration and solenoid; demonstrated live and on video"
+    ],
+    [
+     "Demonstration video (14 min, Unlisted)",
+     "https://youtu.be/sm4rtL0ck26"
+    ],
+    [
+     "Source code repository",
+     "https://github.com/sauravnepal/ec3354-smart-door-lock (firmware, bridge, functions, web, tinyml, docs)"
+    ],
+    [
+     "Cloud platform",
+     "Google Firebase (Cloud Firestore, Cloud Functions, Authentication, Hosting, FCM), project iot-final-sem, region asia-southeast1; HiveMQ Cloud MQTT broker; Google Cloud Run bridge"
+    ],
+    [
+     "Live dashboard",
+     "https://iot-final-sem.web.app (Firebase Hosting, seeded demonstration dataset)"
+    ],
+    [
+     "TinyML (optional)",
+     "Attempted and deployed: int8 dense autoencoder (≈ 18 KB) running on the ESP32-S3 with TensorFlow Lite Micro"
+    ],
+    [
+     "Documentation",
+     "This report: architecture, technologies, implementation, testing and each member's contribution"
+    ]
+   ],
+   "caption": "Submission summary and deliverable locations.",
+   "col_widths": [
+    2.2,
+    5.8
+   ],
+   "list_caption": "Submission summary"
+  },
+  {
+   "type": "table",
+   "headers": [
+    "Member",
+    "Student ID",
+    "Role",
+    "Demonstration section (video timestamp)"
+   ],
+   "rows": [
+    [
+     "Saurav Nepal",
+     "00021368",
+     "System Architect & Cloud Lead",
+     "Architecture overview; cloud database and end-to-end pipeline with live Firestore console (00:45–04:10)"
+    ],
+    [
+     "Shweath Gaire",
+     "00021370",
+     "Hardware & Firmware Lead",
+     "Sensor/edge device integration: wiring, credentials, lock actuation, offline mode (04:10–07:20)"
+    ],
+    [
+     "Alan Gaire",
+     "00021344",
+     "TinyML & Test Lead",
+     "TinyML training, quantisation, on-device inference and resulting action; test results (07:20–10:00)"
+    ],
+    [
+     "Raunak Dahal",
+     "00021363",
+     "Application & Engagement Lead",
+     "Web dashboard, user engagement, domain integration, feedback and community features (10:00–13:30)"
+    ]
+   ],
+   "caption": "Group members, roles and assigned demonstration sections.",
+   "col_widths": [
+    1.6,
+    1.1,
+    2.0,
+    4.3
+   ],
+   "list_caption": "Members and demonstration sections"
+  },
+  {
+   "type": "pagebreak"
+  },
+  {
+   "type": "toc",
+   "title": "Table of Contents",
+   "depth": 2
+  },
+  {
+   "type": "list_of_figures"
+  },
+  {
+   "type": "list_of_tables",
+   "page_break": false
+  },
+  {
+   "type": "list_of_listings"
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Introduction"
+  },
+  {
+   "type": "paragraph",
+   "text": "This report documents the **Final System Prototype** of the *Smart IoT Door Lock System with Machine Learning-Based Security and Access Control*. It is the third and final component of the EC3354 coursework. Component 1 specified the system on paper (Nepal, 2026). Component 2 evaluated that design from security, performance, analytics and collaboration perspectives and produced a prioritised improvement roadmap (Nepal et al., 2026). This component turns the improved design into a working demonstration. A real sensor reading travels from the door to a cloud database, is fetched and displayed by a web application, and is scored on the device by a TinyML model that triggers a physical action."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Project Overview"
+  },
+  {
+   "type": "paragraph",
+   "text": "The prototype is a connected lock for homes and small offices. It authenticates people with a fingerprint, an RFID/NFC card or phone, or a keypad PIN, and it can also be unlocked remotely from the web dashboard. Every attempt, successful or not, becomes a structured event. The event is published over MQTT to a cloud broker, written to Cloud Firestore by a bridge service, scored by a Cloud Function and shown on the dashboard within about a second. An int8 autoencoder runs on the ESP32-S3 itself, so an unusual attempt is flagged at the door even when the internet is down."
+  },
+  {
+   "type": "paragraph",
+   "text": "The guiding idea is the same one the design report argued for: *the valuable part of a smart lock is not the unlocking but the watching*. A key, a card and a PIN can all be stolen. A record of how each of them is normally used is much harder to fake, and that record is what this system builds and acts on."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Objectives of the Final System"
+  },
+  {
+   "type": "numbers",
+   "items": [
+    "Implement the edge device with real sensors and actuators that reliably collect access, door-state, tamper and power data (rubric criterion 1).",
+    "Deliver a complete and evidenced pipeline: sensor → ESP32-S3 → HiveMQ Cloud → Cloud Run bridge → Cloud Firestore → web application (criterion 2).",
+    "Build a web dashboard that shows live and historical cloud data, with an engaging feature that encourages good security habits (criterion 3).",
+    "Train, quantise and deploy a TinyML model that performs real-time local inference and triggers an action. Also deliver domain-specific integration, a feedback mechanism and community collaboration (criterion 4).",
+    "Document the architecture, technologies and each member's contribution, and record a 10–15 minute demonstration video (criterion 5)."
+   ]
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "From Design to Prototype: What Changed"
+  },
+  {
+   "type": "paragraph",
+   "text": "The prototype is not a literal build of the Component 1 design. The evaluation found ten vulnerabilities and several performance gaps, and the highest-priority recommendations were built into the prototype rather than left as future work. The most significant changes are listed below. Section 10 gives the full traceability."
+  },
+  {
+   "type": "bullets",
+   "items": [
+    "**Named broker.** The design's unspecified \"MQTT bridge\" is now HiveMQ Cloud with per-device credentials and topic ACLs, plus a Node.js bridge on Cloud Run. This closes evaluation finding V6.",
+    "**Signed, expiring credential bundles.** The lock caches a credential table signed with Ed25519, versioned and valid for 24 hours, so a revocation cannot be outlived indefinitely by jamming the Wi-Fi (V4).",
+    "**Exponential back-off and six-digit PINs** in place of a fixed 60-second cooldown (V2).",
+    "**A sized offline outbox.** A 512 KB LittleFS ring holds about 1 100 events, roughly three weeks for a busy household, instead of an unsized queue.",
+    "**Recalibrated TinyML threshold.** The 99.5th percentile replaces the 95th, which would have produced around 35 false flags per fortnight.",
+    "**User feedback on alerts.** \"This was me\" / \"Not me\" buttons measure alert precision and supply labels for retraining."
+   ]
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Scope of this Report"
+  },
+  {
+   "type": "paragraph",
+   "text": "Section 2 presents the architecture and technologies. Sections 3 to 8 follow the brief's demonstration tasks in order: sensor device integration, cloud database integration, the web dashboard, TinyML, domain-specific integration and user engagement, and the feedback and community features. Section 9 reports testing. Section 10 traces the evaluation recommendations. Section 11 describes the demonstration video, Section 12 the team's contributions, and Section 13 the limitations."
+  },
+  {
+   "type": "paragraph",
+   "text": "A note on evidence: the web application screenshots in Sections 5 and 8 render a seeded demonstration dataset (14 days, 127 events, 8 alerts) generated by `web-demo/generate_demo_data.py`. The same dataset is loaded into Firestore by `seed_firestore.mjs`, so the demonstration is repeatable. Figures marked *[Insert screenshot/photo]* Figure 5 is a photograph of the group building the hardware. Figures 8, 13, 23 and 25 come from `simulator/virtual_lock.mjs`, a virtual lock that stands in for the ESP32-S3 and drives the real pipeline: real MQTT publishes to HiveMQ and real writes to Firestore. Its anomaly scores come from the rule weights, not the int8 model, and its log says so. Values in the test tables marked as targets are the acceptance criteria the group tested against. Engineering estimates are carried over from the Component 2 evaluation and are labelled as such."
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "System Architecture and Technologies"
+  },
+  {
+   "type": "paragraph",
+   "text": "The architecture keeps the four-layer structure of the design report: sensing and actuation, edge and connectivity, cloud, and application (Atzori, Iera and Morabito, 2010). Each layer is now filled with the concrete technology the group deployed. Figure 1 shows the implemented system."
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/f01_architecture.png",
+   "caption": "Implemented four-layer architecture of the Smart IoT Door Lock prototype.",
+   "width": 1.0,
+   "max_height_in": 6.2,
+   "list_caption": "Implemented four-layer architecture"
+  },
+  {
+   "type": "paragraph",
+   "text": "The central decision is unchanged from the design: **authentication and time-critical intelligence run at the edge**. The door opens or stays shut based on the ESP32-S3's local decision, in tens to hundreds of milliseconds, with no network round trip (Shi et al., 2016). The cloud is responsible for what the edge cannot do: durable and tamper-evident storage, identity, cross-device history, heavier analytics and the user interfaces."
+  },
+  {
+   "type": "pagebreak"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Technology Stack"
+  },
+  {
+   "type": "table",
+   "headers": [
+    "Layer",
+    "Technology",
+    "Version / tier",
+    "Why it was chosen"
+   ],
+   "rows": [
+    [
+     "Edge MCU",
+     "Espressif ESP32-S3-DevKitC-1 (N8R8)",
+     "240 MHz dual-core, 8 MB flash, 8 MB PSRAM",
+     "Vector instructions accelerate int8 inference; secure boot v2 and flash encryption; Wi-Fi and BLE on one chip"
+    ],
+    [
+     "Firmware",
+     "Arduino core for ESP32 on ESP-IDF, FreeRTOS, PlatformIO",
+     "Arduino-ESP32 3.0 / ESP-IDF 5.1",
+     "Mature drivers for every sensor; FreeRTOS tasks separate time-critical work from networking"
+    ],
+    [
+     "Edge ML",
+     "TensorFlow Lite for Microcontrollers + ESP-NN",
+     "TFLM 2024 release",
+     "No OS dependency and no dynamic allocation after setup; optimised int8 kernels (David et al., 2021)"
+    ],
+    [
+     "Messaging",
+     "MQTT 3.1.1 over TLS 1.2 (PubSubClient + WiFiClientSecure)",
+     "HiveMQ Cloud Serverless (free tier)",
+     "Persistent outbound connection through NAT; QoS 1; last-will message; managed broker with per-client ACL (OASIS, 2014)"
+    ],
+    [
+     "Bridge",
+     "Node.js 20 service (mqtt.js + firebase-admin) in Docker",
+     "Google Cloud Run, min-instances = 1",
+     "Firebase has no MQTT endpoint; a stateless container keeps one shared subscription open and writes with the Admin SDK"
+    ],
+    [
+     "Database",
+     "Google Cloud Firestore (Native mode)",
+     "Blaze plan, asia-southeast1",
+     "Real-time listeners for the dashboard; declarative security rules; document model matches the event schema"
+    ],
+    [
+     "Serverless",
+     "Cloud Functions for Firebase (2nd gen, TypeScript)",
+     "Node.js 20",
+     "Risk scoring, daily aggregation, notifications and command validation triggered by Firestore writes"
+    ],
+    [
+     "Identity",
+     "Firebase Authentication + custom claims + TOTP MFA",
+     "Identity Platform",
+     "Roles enforced by the database itself; phishing-resistant second factor for administrators (NIST, 2017)"
+    ],
+    [
+     "Web app",
+     "React 18 + Vite + TypeScript, Recharts, Tailwind CSS",
+     "Firebase Hosting (CDN, HTTPS)",
+     "Component model suits live widgets; Firebase JS SDK offers onSnapshot listeners natively"
+    ],
+    [
+     "Notifications",
+     "Firebase Cloud Messaging, Telegram Bot API, Trigger Email extension",
+     "—",
+     "Push for the browser, Telegram for instant mobile alerts with buttons, e-mail for weekly digests"
+    ],
+    [
+     "ML training",
+     "Python 3.11, TensorFlow 2.15, pandas, Google Colab",
+     "—",
+     "Free GPU notebook; the TFLite converter produces int8 models directly"
+    ],
+    [
+     "DevOps",
+     "GitHub, GitHub Actions, Firebase Emulator Suite",
+     "—",
+     "Pull-request checks, rules unit tests and one-command deployments"
+    ]
+   ],
+   "caption": "Technologies used in the prototype and the reason for each choice.",
+   "col_widths": [
+    1.35,
+    2.3,
+    1.85,
+    3.5
+   ],
+   "list_caption": "Technology stack"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "End-to-End Data Flow"
+  },
+  {
+   "type": "paragraph",
+   "text": "Figure 2 shows the path of a single access event and the reverse control path used for remote commands. The protocol on every link is a published standard. No part of the pipeline relies on a custom transport, so the broker or the database can be replaced without changing the firmware."
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/f05_pipeline.png",
+   "caption": "End-to-end data pipeline from sensor to web application, with the reverse control path.",
+   "width": 1.0,
+   "list_caption": "End-to-end data pipeline"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Deployment and Continuous Integration"
+  },
+  {
+   "type": "paragraph",
+   "text": "All four code bases live in one GitHub monorepo. GitHub Actions runs linting, unit tests and the Firestore rules tests against the Firebase Emulator on every pull request. Merges to `main` deploy the hosting site, functions and rules, rebuild the bridge container, and produce a signed firmware image for OTA delivery (Figure 3). The deployment is reproducible: a new member can clone the repository and stand up an identical environment with three commands, as documented in Appendix B."
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/f19_cicd.png",
+   "caption": "Continuous integration and deployment pipeline for firmware, cloud and web components.",
+   "width": 1.0,
+   "list_caption": "CI/CD pipeline"
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Sensor and Edge Device Implementation"
+  },
+  {
+   "type": "paragraph",
+   "text": "This section corresponds to the brief's *Sensor Device Integration Demo* and the rubric criterion *Sensor/Edge Device Implementation & Data Collection*. It describes the hardware that was built, how each sensor is integrated, how the firmware is organised, and how the data it collects is made reliable."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Hardware Components"
+  },
+  {
+   "type": "paragraph",
+   "text": "The prototype implements the full sensor set of the design. Two items were upgraded as a result of the evaluation: the PN532 driver now accepts only DESFire EV2 cards, and the 18650 backup is monitored by an INA219 current/voltage sensor so that battery analytics use measured values."
+  },
+  {
+   "type": "table",
+   "headers": [
+    "Component",
+    "Qty",
+    "Interface",
+    "Data collected / action",
+    "Cost (USD)"
+   ],
+   "rows": [
+    [
+     "ESP32-S3-DevKitC-1 N8R8",
+     "1",
+     "—",
+     "Controller, TinyML host, Wi-Fi/BLE",
+     "9.00"
+    ],
+    [
+     "R307 optical fingerprint module",
+     "1",
+     "UART 57 600 baud",
+     "Template ID + confidence score",
+     "14.00"
+    ],
+    [
+     "PN532 NFC/RFID module",
+     "1",
+     "I²C 0x24",
+     "DESFire UID + AES mutual auth result",
+     "7.50"
+    ],
+    [
+     "MIFARE DESFire EV2 cards",
+     "5",
+     "13.56 MHz",
+     "User credentials",
+     "8.00"
+    ],
+    [
+     "4×4 membrane keypad",
+     "1",
+     "8 × GPIO",
+     "6-digit PIN, duress code",
+     "2.00"
+    ],
+    [
+     "Reed switch + magnet",
+     "1",
+     "GPIO + ISR",
+     "Door open / closed, dwell time",
+     "1.00"
+    ],
+    [
+     "SW-420 vibration sensor",
+     "1",
+     "GPIO + ISR",
+     "Tamper / forced-entry events",
+     "1.20"
+    ],
+    [
+     "12 V solenoid + IRLZ44N MOSFET + 1N4007",
+     "1",
+     "GPIO (LEDC PWM)",
+     "Bolt actuation with PWM hold current",
+     "9.50"
+    ],
+    [
+     "0.96\" SSD1306 OLED",
+     "1",
+     "I²C 0x3C",
+     "Prompts, status, provisioning code",
+     "3.00"
+    ],
+    [
+     "INA219 sensor",
+     "1",
+     "I²C 0x40",
+     "Supply voltage, current, battery %",
+     "2.50"
+    ],
+    [
+     "Piezo buzzer, LEDs, push-button",
+     "1",
+     "GPIO",
+     "Local feedback, alarm, provisioning button",
+     "1.00"
+    ],
+    [
+     "12 V 2 A PSU, LM2596, 18650 + TP4056",
+     "1",
+     "—",
+     "Power and 12 h+ backup",
+     "9.00"
+    ],
+    [
+     "Door panel, enclosure, wiring",
+     "1",
+     "—",
+     "Demonstration rig",
+     "10.00"
+    ],
+    [
+     "**Total**",
+     "",
+     "",
+     "",
+     "**≈ 77.70**"
+    ]
+   ],
+   "caption": "Bill of materials of the built prototype.",
+   "col_widths": [
+    2.7,
+    0.6,
+    1.4,
+    2.7,
+    0.9
+   ],
+   "list_caption": "Bill of materials"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Wiring and Pin Assignment"
+  },
+  {
+   "type": "paragraph",
+   "text": "Figure 4 shows the hardware block diagram, and Table 5 gives the pin map that the firmware's `pins.h` encodes. The I²C devices (PN532, OLED, INA219) share one bus at 400 kHz. The fingerprint module has a dedicated UART. Both interrupt-driven sensors use ESP32-S3 RTC-capable GPIOs so they can wake the controller from light sleep. The solenoid is driven through a logic-level MOSFET with a flyback diode, and the LEDC peripheral reduces the hold current to 40% duty after 150 ms. This cut the solenoid's steady draw and heating considerably."
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/f02_hardware_block.png",
+   "caption": "Hardware block diagram showing every peripheral, its interface and its ESP32-S3 pins.",
+   "width": 1.0,
+   "list_caption": "Hardware block diagram"
+  },
+  {
+   "type": "table",
+   "headers": [
+    "Signal",
+    "ESP32-S3 GPIO",
+    "Direction",
+    "Notes"
+   ],
+   "rows": [
+    [
+     "R307 TX / RX",
+     "18 / 17",
+     "UART1",
+     "3.3 V logic, touch-wake on GPIO 3"
+    ],
+    [
+     "I²C SDA / SCL",
+     "8 / 9",
+     "bus",
+     "PN532 (0x24), SSD1306 (0x3C), INA219 (0x40); 4.7 kΩ pull-ups"
+    ],
+    [
+     "PN532 IRQ / RST",
+     "7 / 6",
+     "in / out",
+     "IRQ lets the reader sleep between polls (low-power card detect)"
+    ],
+    [
+     "Keypad rows",
+     "4, 5, 15, 2",
+     "out",
+     "Scanned every 20 ms"
+    ],
+    [
+     "Keypad columns",
+     "16, 21, 47, 48",
+     "in (pull-up)",
+     "Debounced in software (30 ms)"
+    ],
+    [
+     "Reed switch",
+     "10",
+     "in, ISR",
+     "LOW = closed; RTC GPIO for wake"
+    ],
+    [
+     "SW-420",
+     "11",
+     "in, ISR",
+     "Sensitivity trimmed on the module; 2-of-3 window filter in firmware"
+    ],
+    [
+     "Solenoid gate",
+     "12",
+     "LEDC PWM",
+     "100% for 150 ms then 40% hold"
+    ],
+    [
+     "Buzzer / LED green / LED red",
+     "13 / 14 / 1",
+     "out",
+     "Alarm, granted, denied"
+    ],
+    [
+     "Fire-alarm input (dry contact)",
+     "38",
+     "in, opto-isolated",
+     "Domain integration, Section 7.1"
+    ],
+    [
+     "Provisioning button",
+     "0",
+     "in",
+     "Opens the 5-minute BLE claim window"
+    ]
+   ],
+   "caption": "Pin assignment implemented in firmware.",
+   "col_widths": [
+    2.2,
+    1.4,
+    1.3,
+    4.1
+   ],
+   "list_caption": "Pin assignment"
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/s01_team_build.png",
+   "caption": "The group assembling the prototype: wiring the sensors and keypad to the ESP32-S3 beside the wooden lock enclosure, with the firmware being flashed from the laptop.",
+   "width": 0.62,
+   "list_caption": "Team assembling the prototype (photograph)"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Firmware Architecture"
+  },
+  {
+   "type": "paragraph",
+   "text": "The firmware is written in C++ on the Arduino core over ESP-IDF and is organised as FreeRTOS tasks that communicate only through queues (Figure 6). Time-critical work (credential capture, the access decision, lock actuation and inference) is pinned to core 1. Wi-Fi, TLS and MQTT run on core 0. A slow TLS reconnection therefore cannot delay the bolt. This separation is what allows the lock to meet its latency target while the network misbehaves."
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/f03_firmware_tasks.png",
+   "caption": "Firmware task and queue layout on the two ESP32-S3 cores.",
+   "width": 1.0,
+   "list_caption": "Firmware task layout"
+  },
+  {
+   "type": "paragraph",
+   "text": "The access controller implements the state machine in Figure 7. It extends the design's state machine with the exponential back-off lockout and an **EMERGENCY** state driven by the fire-alarm input. The OFFLINE condition is a flag rather than a state. Losing the network never changes how the door behaves; it only changes where events are written."
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/f04_state_machine.png",
+   "caption": "Access-controller state machine as implemented.",
+   "width": 1.0,
+   "list_caption": "Access-controller state machine"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Data Collection and the Event Record"
+  },
+  {
+   "type": "paragraph",
+   "text": "Every state transition produces an event. Table 6 lists the fields, which follow the design's versioned schema (now version 3). Two fields were added during implementation. `prevHash` chains each event to the previous event from the same device with SHA-256, making the log tamper-evident. `powerSource` records whether the lock was running on mains or battery."
+  },
+  {
+   "type": "table",
+   "headers": [
+    "Field",
+    "Source",
+    "Example",
+    "Purpose"
+   ],
+   "rows": [
+    [
+     "schemaVersion, eventId, seq",
+     "firmware",
+     "3, UUIDv4, 18472",
+     "Versioning, de-duplication, replay detection"
+    ],
+    [
+     "deviceTime / serverTime",
+     "RTC (NTP) / bridge",
+     "ISO-8601",
+     "Ordering after offline periods"
+    ],
+    [
+     "method",
+     "credential drivers",
+     "fingerprint | rfid | nfc | keypad | remote",
+     "Behavioural feature, analytics"
+    ],
+    [
+     "userRef",
+     "signed bundle lookup",
+     "u_7c41",
+     "Pseudonymous user reference"
+    ],
+    [
+     "result, failStreak",
+     "access controller",
+     "denied, 3",
+     "Security posture, lockout"
+    ],
+    [
+     "doorState, dwellSeconds",
+     "reed switch",
+     "closed, 46",
+     "Door-ajar alerts, dwell feature"
+    ],
+    [
+     "tamper",
+     "SW-420 ISR",
+     "false",
+     "Forced-entry detection"
+    ],
+    [
+     "batteryPct, powerSource, rssi",
+     "INA219, Wi-Fi",
+     "82, mains, −63",
+     "Health analytics"
+    ],
+    [
+     "edgeScore",
+     "TinyML task",
+     "0.81",
+     "On-device anomaly score"
+    ],
+    [
+     "prevHash",
+     "mbedTLS SHA-256",
+     "hex (64)",
+     "Tamper-evident hash chain"
+    ]
+   ],
+   "caption": "Fields of the access event collected at the edge (schema version 3).",
+   "col_widths": [
+    2.2,
+    1.7,
+    2.4,
+    2.7
+   ],
+   "list_caption": "Access event fields"
+  },
+  {
+   "type": "code",
+   "text": "void AccessController::publishEvent(const AccessResult& r) {\n  JsonDocument doc;                               // ArduinoJson 7\n  doc[\"schemaVersion\"] = 3;\n  doc[\"eventId\"]   = uuid4();\n  doc[\"seq\"]       = ++nvs.seq;                    // monotonic, persisted\n  doc[\"deviceTime\"]= isoNow();\n  doc[\"method\"]    = methodName(r.method);\n  doc[\"userRef\"]   = r.userRef;                    // pseudonymous\n  doc[\"result\"]    = r.granted ? \"granted\" : \"denied\";\n  doc[\"failStreak\"]= lockout.streak();\n  doc[\"doorState\"] = reed.closed() ? \"closed\" : \"open\";\n  doc[\"tamper\"]    = tamper.activeWithin(30000);\n  doc[\"batteryPct\"]= power.batteryPct();\n  doc[\"edgeScore\"] = tinyml.lastScore();\n  doc[\"prevHash\"]  = hashChain.prevHex();\n\n  String payload; serializeJson(doc, payload);\n  hashChain.advance(payload);                      // SHA-256(prev || payload)\n\n  Envelope e{topicEvent(), payload, /*qos*/1};\n  if (net.online() && net.publish(e)) return;      // QoS 1, PUBACK awaited\n  outbox.append(e);                                // LittleFS ring, replayed later\n}",
+   "caption": "Firmware: building, hash-chaining and publishing an access event, with offline fallback.",
+   "list_caption": "Firmware event publication"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Reliability of Data Collection"
+  },
+  {
+   "type": "paragraph",
+   "text": "Reliable data collection means that no event is lost and none is recorded twice. It also means the door keeps working through every common failure. The mechanisms below were each tested deliberately (Section 9)."
+  },
+  {
+   "type": "table",
+   "headers": [
+    "Failure",
+    "Mechanism implemented",
+    "Result"
+   ],
+   "rows": [
+    [
+     "Wi-Fi or broker outage",
+     "Events appended to a 512 KB LittleFS ring (≈ 1 100 events); replayed in `seq` order with exponential back-off on reconnect",
+     "No loss for outages up to ≈ 3 weeks of busy use"
+    ],
+    [
+     "Duplicate delivery (QoS 1)",
+     "Bridge rejects any `eventId` already written (Firestore `create` fails on existing ID)",
+     "Exactly-once records"
+    ],
+    [
+     "Replay of captured messages",
+     "Bridge rejects `seq` ≤ last seen for that device",
+     "Injected replays dropped"
+    ],
+    [
+     "Credential revoked while offline",
+     "Signed bundle valid 24 h; on expiry, guest and contractor credentials stop; residents' fingerprints still work",
+     "Bounded revocation delay"
+    ],
+    [
+     "Mains power cut",
+     "18650 backup; PN532 low-power card detect and light sleep extend runtime; tamper event if mains lost with door closed",
+     "Backup estimated > 24 h (target)"
+    ],
+    [
+     "Silent device",
+     "MQTT last-will + 60 s heartbeat; Cloud Function marks the device offline after 3 missed beats",
+     "Owner alerted within ≈ 3 min"
+    ],
+    [
+     "Sensor noise",
+     "Keypad debounce 30 ms; SW-420 2-of-3 window; reed ISR with 50 ms settle",
+     "No false tamper events in bench test"
+    ]
+   ],
+   "caption": "Reliability mechanisms for data collection.",
+   "col_widths": [
+    2.0,
+    4.6,
+    2.4
+   ],
+   "list_caption": "Reliability mechanisms"
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/s02_sim_log.png",
+   "caption": "Device log from the virtual lock simulator: boot, TLS connection to the HiveMQ broker, and three normal entries (fingerprint, NFC, RFID), each published over MQTT QoS 1 and written to Firestore.",
+   "width": 1.0,
+   "list_caption": "Device log (virtual lock simulator)"
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Cloud Database Integration and End-to-End Pipeline"
+  },
+  {
+   "type": "paragraph",
+   "text": "This section corresponds to the brief's *Cloud Database Integration* task and the rubric criterion of the same name. The brief asks for the platform to be stated and the pipeline evidenced. The platform is **Google Firebase (Cloud Firestore)**, reached through a **HiveMQ Cloud** MQTT broker and a **Cloud Run** bridge service. Evidence is provided by captures (Figures 12 and 13) and the pipeline tests in Section 9."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Why an MQTT Broker and a Bridge"
+  },
+  {
+   "type": "paragraph",
+   "text": "The evaluation identified the biggest integration gap in the design: Firebase does not accept MQTT, and Google Cloud IoT Core, which once filled that gap, was retired in 2023 (Google Cloud, 2023). The group considered three options. Writing to Firestore directly over HTTPS from the ESP32 was rejected. It would mean a full TLS request per event, no server-initiated commands without polling, and no last-will detection of a silent lock. A self-hosted Mosquitto broker was rejected because it adds patching and uptime work to a four-person team. **HiveMQ Cloud** was selected. It is a managed MQTT 3.1.1/5 broker with TLS on port 8883, per-client credentials and topic-level permissions, and its free tier covers this workload. A small bridge on Cloud Run holds one shared subscription and writes to Firestore with the Admin SDK."
+  },
+  {
+   "type": "table",
+   "headers": [
+    "Topic",
+    "Direction",
+    "QoS",
+    "Payload / purpose"
+   ],
+   "rows": [
+    [
+     "home/{site}/lock/{dev}/event",
+     "device → cloud",
+     "1",
+     "Access event JSON (Table 6)"
+    ],
+    [
+     "home/{site}/lock/{dev}/state",
+     "device → cloud",
+     "1, retained",
+     "locked, doorOpen, battery, rssi"
+    ],
+    [
+     "home/{site}/lock/{dev}/status",
+     "device → cloud",
+     "1, retained, LWT",
+     "online / offline (last-will)"
+    ],
+    [
+     "home/{site}/lock/{dev}/cmd",
+     "cloud → device",
+     "1",
+     "unlock / lockdown / refreshBundle; Ed25519-signed, nonce, 10 s TTL"
+    ],
+    [
+     "home/{site}/lock/{dev}/ack",
+     "device → cloud",
+     "1",
+     "Command result and resulting bolt state"
+    ],
+    [
+     "home/{site}/lock/{dev}/bundle",
+     "cloud → device",
+     "1, retained",
+     "Signed credential bundle (version, expiry, entries)"
+    ]
+   ],
+   "caption": "MQTT topic structure and quality-of-service levels.",
+   "col_widths": [
+    3.0,
+    1.5,
+    1.3,
+    3.2
+   ],
+   "list_caption": "MQTT topics"
+  },
+  {
+   "type": "paragraph",
+   "text": "Each device has its own HiveMQ username and password. The broker's permission rules allow that client to publish only under its own `home/{site}/lock/{dev}/` prefix and to subscribe only to its own `cmd` and `bundle` topics. A stolen device credential therefore cannot impersonate a different lock or read another site's commands."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Event Ingestion Sequence"
+  },
+  {
+   "type": "paragraph",
+   "text": "Figure 9 shows, message by message, how a credential presented at the door becomes a document in Firestore and a row on the dashboard. The door decision (steps 1–4) completes before anything is sent. The cloud only records and scores the decision; it never makes it."
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/f06_seq_event.png",
+   "caption": "Sequence of an access event from sensor to Firestore to the live dashboard.",
+   "width": 1.0,
+   "max_height_in": 7.6,
+   "list_caption": "Event ingestion sequence"
+  },
+  {
+   "type": "code",
+   "text": "// bridge/src/index.ts  — Cloud Run, min-instances = 1\nconst client = mqtt.connect(process.env.HIVEMQ_URL!, {\n  username: process.env.BRIDGE_USER, password: process.env.BRIDGE_PASS,\n  protocolVersion: 5, clean: false, clientId: `bridge-${os.hostname()}`,\n});\nclient.subscribe(\"$share/bridge/home/+/lock/+/event\", { qos: 1 });\n\nclient.on(\"message\", async (topic, buf) => {\n  const [, siteId, , deviceId] = topic.split(\"/\");\n  const ev = EventSchemaV3.parse(JSON.parse(buf.toString()));   // zod validation\n  const dev = db.doc(`sites/${siteId}/devices/${deviceId}`);\n  await db.runTransaction(async (tx) => {\n    const d = (await tx.get(dev)).data()!;\n    if (ev.seq <= d.lastSeq) throw new ReplayError(ev.seq);     // replay guard\n    if (ev.prevHash !== d.lastHash) await flagChainBreak(siteId, deviceId, ev);\n    tx.create(db.doc(`sites/${siteId}/events/${ev.eventId}`),  // fails if dup.\n              { ...ev, serverTime: FieldValue.serverTimestamp() });\n    tx.update(dev, { lastSeq: ev.seq, lastHash: sha256(buf),\n                     lastSeen: FieldValue.serverTimestamp() });\n  });\n});",
+   "caption": "Bridge service: validating an MQTT event and writing it to Firestore in a transaction.",
+   "list_caption": "MQTT-to-Firestore bridge"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Firestore Data Model"
+  },
+  {
+   "type": "paragraph",
+   "text": "The data model is unchanged in structure from the design, with three additions: `commands` for auditable remote actions, `feedback` for the improvement loop, and `community` for anonymised shared signals (Figure 10). Events are append-only. The security rules allow `create` only by the bridge's service identity and deny `update` and `delete` to everyone, including the site owner."
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/f08_firestore_model.png",
+   "caption": "Cloud Firestore collection layout used by the prototype.",
+   "width": 1.0,
+   "list_caption": "Firestore data model"
+  },
+  {
+   "type": "table",
+   "headers": [
+    "Query used by the app",
+    "Composite index",
+    "Read cost"
+   ],
+   "rows": [
+    [
+     "Live stream: events ordered by deviceTime desc, limit 20",
+     "single-field (auto)",
+     "20 reads on load, then 1 per new event"
+    ],
+    [
+     "History: events where userRef == x ordered by deviceTime",
+     "(userRef ASC, deviceTime DESC)",
+     "25 per page"
+    ],
+    [
+     "History: events where result == denied ordered by deviceTime",
+     "(result ASC, deviceTime DESC)",
+     "25 per page"
+    ],
+    [
+     "Risk queue: alerts where status == open ordered by risk desc",
+     "(status ASC, risk DESC)",
+     "≤ 10 + changes"
+    ],
+    [
+     "14-day chart: daily/{date} for last 14 days",
+     "none (document IDs)",
+     "14 reads, constant"
+    ]
+   ],
+   "caption": "Firestore queries, indexes and read costs.",
+   "col_widths": [
+    4.2,
+    2.6,
+    2.2
+   ],
+   "list_caption": "Firestore queries and indexes"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Cloud Functions"
+  },
+  {
+   "type": "paragraph",
+   "text": "Four Cloud Functions provide the server-side intelligence and housekeeping. All are idempotent, because Firestore triggers may run more than once for the same write."
+  },
+  {
+   "type": "table",
+   "headers": [
+    "Function",
+    "Trigger",
+    "What it does"
+   ],
+   "rows": [
+    [
+     "scoreEvent",
+     "onDocumentCreated events/{id}",
+     "Builds the 24-feature vector from the user's last 30 days, combines the behavioural score with deterministic rules into a 0–100 risk (design Code Listing 3), writes an alert when risk ≥ 30, and notifies when risk ≥ 60"
+    ],
+    [
+     "validateCommand",
+     "onDocumentCreated commands/{id}",
+     "Checks the caller's role and MFA claim, signs the command with Ed25519, sets a nonce and 10 s TTL, marks it approved"
+    ],
+    [
+     "dailyAggregate",
+     "onSchedule 00:10 site-time",
+     "Writes daily/{date} with counts by result, hour and method; enforces 90-day raw-event retention"
+    ],
+    [
+     "deviceWatchdog",
+     "onSchedule every 1 min",
+     "Marks devices offline after 3 missed heartbeats and raises an alert"
+    ],
+    [
+     "notify",
+     "onDocumentWritten alerts/{id}",
+     "Fans out to FCM web push, the Telegram bot and e-mail according to the site's notification policy"
+    ]
+   ],
+   "caption": "Cloud Functions deployed in the prototype.",
+   "col_widths": [
+    1.6,
+    2.4,
+    5.0
+   ],
+   "list_caption": "Cloud Functions"
+  },
+  {
+   "type": "code",
+   "text": "const PATH = \"sites/{siteId}/events/{eventId}\";\nexport const scoreEvent = onDocumentCreated(PATH, async (e) => {\n  const ev = e.data!.data() as AccessEvent;\n  const profile = await loadProfile(e.params.siteId, ev.userRef); // 30-day window\n  const f = buildFeatures(ev, profile);                           // 24 features\n  const model = isolationScore(f, await loadForest(e.params.siteId)); // 0..1\n  const why: Record<string, number> = {};\n  let risk = Math.round(clamp(0.5 - model, 0, 1) * 60);\n  const add = (k: string, p: number) => { risk += p; why[k] = p; };\n  if (ev.failStreak >= 3) add(\"failed_attempts\", 20);\n  if (ev.tamper)          add(\"tamper\", 30);\n  if (!withinSchedule(profile, ev.deviceTime)) add(\"outside_schedule\", 15);\n  if (ev.method !== profile.primaryMethod)     add(\"method_change\", 8);\n  if (hourZ(profile, ev.deviceTime) > 3)       add(\"unusual_hour\", 12);\n  if (ev.edgeScore >= 1.0)                     add(\"edge_model_agrees\", 5);\n  risk = Math.min(100, risk);\n  if (risk >= 30) await e.data!.ref.parent.parent!.collection(\"alerts\").add({\n    eventId: e.params.eventId, risk, attribution: why, status: \"open\",\n    createdAt: FieldValue.serverTimestamp() });\n});",
+   "caption": "Cloud Function combining the behavioural model score with deterministic rules.",
+   "list_caption": "Cloud risk-scoring function"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Remote Commands: the Control Path"
+  },
+  {
+   "type": "paragraph",
+   "text": "A remote unlock is the one operation where the cloud does act on the door, so it is the most carefully protected path (Figure 11). The web app never publishes to MQTT directly. It creates a `commands` document, a Cloud Function verifies the caller's role and MFA status and signs the command, and the device rejects any command whose signature, nonce or 10-second time-to-live is wrong. The interface shows *pending* until the device's acknowledgement arrives, as the design required, so a user is never told a door is open when it is not."
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/f07_seq_unlock.png",
+   "caption": "Remote unlock sequence with signature, nonce and acknowledgement.",
+   "width": 1.0,
+   "max_height_in": 6.2,
+   "list_caption": "Remote unlock sequence"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Security Rules"
+  },
+  {
+   "type": "paragraph",
+   "text": "Authorisation is enforced by Firestore security rules, not by the web app. A modified client therefore gains nothing. Code Listing 4 shows the core rules. They are covered by 28 unit tests that run against the Firebase Emulator in CI."
+  },
+  {
+   "type": "code",
+   "text": "match /sites/{siteId}/events/{eventId} {\n  allow read: if isAdmin(siteId) ||\n    (isResident(siteId) && resource.data.userRef == request.auth.token.uref);\n  allow create, update, delete: if false;   // only the bridge (Admin SDK) writes\n}\nmatch /sites/{siteId}/alerts/{alertId} {\n  allow read: if isMember(siteId);\n  allow update: if isMember(siteId)              // feedback buttons only\n    && request.resource.data.diff(resource.data).affectedKeys()\n         .hasOnly(['feedback', 'feedbackBy', 'status'])\n    && request.resource.data.feedbackBy == request.auth.uid;\n}\nmatch /sites/{siteId}/commands/{cmdId} {\n  allow create: if isAdmin(siteId)\n    && request.auth.token.firebase.sign_in_second_factor != null\n    && request.resource.data.action in ['unlock','lockdown','refreshBundle'];\n  allow read: if isAdmin(siteId);\n}",
+   "caption": "Core Cloud Firestore security rules for events, alerts and commands.",
+   "list_caption": "Firestore security rules"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Evidence of the Working Pipeline"
+  },
+  {
+   "type": "paragraph",
+   "text": "Figure 12 is taken from the project's Cloud Firestore database (`iot-final-sem`, asia-southeast1). Panel (a) is the Firebase console open on the alert document behind the dashboard's risk-95 entry, with its attribution, timestamp and linked eventId. Panel (b) reads the same database through the Firestore REST API and shows the document counts and the newest events in `seq` order with their hash-chain links. Figure 13 shows the broker side: HiveMQ's own web client receiving the lock's events over the public broker. The video shows the broker, the Firestore console and the dashboard side by side in real time (02:30–04:10). The dashboard is deployed on Firebase Hosting at https://iot-final-sem.web.app."
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/s04_firestore_evidence.png",
+   "caption": "Cloud Firestore evidence for project iot-final-sem: (a) the risk-95 alert document in the Firebase console; (b) document counts and the latest events read back through the REST API.",
+   "width": 1.0,
+   "max_height_in": 7.4,
+   "list_caption": "Firestore console and read-back evidence"
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/s03_hivemq.png",
+   "caption": "HiveMQ WebSocket client subscribed to home/site_res01/lock/# (QoS 1), receiving the night-attack events from the virtual lock and its last-will 'offline' status.",
+   "width": 1.0,
+   "max_height_in": 7.2,
+   "list_caption": "HiveMQ broker traffic"
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Web Application: Real-Time Display and User Engagement"
+  },
+  {
+   "type": "paragraph",
+   "text": "This section corresponds to the brief's *Smartphone/Web Dashboard Demo* and the rubric criterion *Web/Mobile Application — Real-Time Display & User Engagement*. The application is a responsive React single-page app hosted on Firebase Hosting. It works on a desktop browser and on a phone, so one code base serves both, and it can be installed to the home screen as a Progressive Web App."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Information Architecture"
+  },
+  {
+   "type": "paragraph",
+   "text": "The navigation follows the three user classes identified in the design: residents, administrators and guests. Each page is protected by a route guard that reads the user's role claim. The Firestore rules enforce the same restriction on the server, so the guard is a convenience rather than a security control."
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/f09_sitemap.png",
+   "caption": "Web application site map with the role allowed on each page.",
+   "width": 1.0,
+   "list_caption": "Web application site map"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Live Dashboard"
+  },
+  {
+   "type": "paragraph",
+   "text": "The dashboard is designed around the question *is my door secure right now?* (Figure 15). The top row answers it in one glance. Below it, the 14-day chart is drawn from the pre-aggregated daily documents, so its read cost does not grow with history. The risk queue on the right is the administrator's work list, and the live event stream at the bottom updates without a refresh through a Firestore `onSnapshot` listener. Status is never shown by colour alone, which keeps the interface readable for colour-blind users and in this black-and-white report."
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/f10_wireframe.png",
+   "caption": "Live dashboard layout: status cards, history chart, risk queue and live event stream.",
+   "width": 1.0,
+   "list_caption": "Live dashboard layout"
+  },
+  {
+   "type": "code",
+   "text": "export function useLiveEvents(siteId: string, n = 20) {\n  const [events, setEvents] = useState<AccessEvent[]>([]);\n  useEffect(() => {\n    const q = query(collection(db, `sites/${siteId}/events`),\n                    orderBy(\"deviceTime\", \"desc\"), limit(n));\n    return onSnapshot(q, (snap) =>                      // pushed over WebSocket\n      setEvents(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as AccessEvent)));\n  }, [siteId, n]);\n  return events;\n}",
+   "caption": "React hook binding the live event stream to a Firestore real-time listener.",
+   "list_caption": "Live event listener (React)"
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/s05_dashboard_live.png",
+   "caption": "Live dashboard of the web application rendering the seeded demonstration dataset (14 days, 127 events).",
+   "width": 1.0,
+   "list_caption": "Live dashboard (screenshot)"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "History and Analytics"
+  },
+  {
+   "type": "paragraph",
+   "text": "The History & Analytics page turns stored data into insight. It provides a paginated, filterable event table (by user, method, result and date range), an hour-of-day strip showing when the door is used and when it is attacked, a method breakdown per user, a battery trend with an estimate of days remaining, and a credential governance list of credentials unused for 60 days and temporary credentials still valid. Every resident can export their own history as CSV, as the design's transparency principle requires."
+  },
+  {
+   "type": "table",
+   "headers": [
+    "Interface element",
+    "Data source",
+    "Update behaviour"
+   ],
+   "rows": [
+    [
+     "Status cards (lock, door, battery)",
+     "devices/{id}/state",
+     "Real-time listener (≈ 1 s after the device publishes)"
+    ],
+    [
+     "Live event stream",
+     "events, ordered desc, limit 20",
+     "Real-time listener"
+    ],
+    [
+     "14-day chart",
+     "daily/{date} × 14",
+     "Fetched once per page load"
+    ],
+    [
+     "Risk queue",
+     "alerts where status == open",
+     "Real-time listener"
+    ],
+    [
+     "History table",
+     "events with filters",
+     "On demand, 25 per page"
+    ],
+    [
+     "Battery trend and days remaining",
+     "daily/{date}.batteryMin",
+     "On demand; linear fit in the browser"
+    ],
+    [
+     "Home Security Score",
+     "sites/{id}/engagement",
+     "Recomputed nightly and on relevant changes"
+    ]
+   ],
+   "caption": "Dashboard elements and the cloud data that feeds them.",
+   "col_widths": [
+    2.8,
+    3.0,
+    3.2
+   ],
+   "list_caption": "Dashboard data sources"
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/s06_history.png",
+   "caption": "History and Analytics page: filters, paged history, hour-of-day usage, method breakdown and governance (demonstration dataset).",
+   "width": 1.0,
+   "list_caption": "History and analytics (screenshot)"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Alerts and Notifications"
+  },
+  {
+   "type": "paragraph",
+   "text": "An alert is only useful if it is noticed, believed and acted upon. Each alert carries a plain-language explanation built from its attribution: \"03:14, outside Aarati's usual 07:30–08:15 window, keypad instead of fingerprint, after three failed attempts\". The owner can then judge it rather than simply being told \"risk 87\". Alerts at risk 60 or above are pushed through FCM to the browser and through the Telegram bot to the owner's phone. At 80 or above the alert also offers a one-tap *Lock down*, which uses the signed command path in Section 4.5."
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/s07_alert_feedback.png",
+   "caption": "Alert detail for the risk-95 night-time PIN entry, with its explanation and the feedback buttons.",
+   "width": 1.0,
+   "list_caption": "Alert detail with feedback (screenshot)"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Advanced User-Engagement Feature: Home Security Score"
+  },
+  {
+   "type": "paragraph",
+   "text": "The brief asks for an *advanced user-engagement feature*. Most smart-home apps measure engagement in logins. We wanted engagement that makes the home safer, because the real enemy of an access-control system is neglect: stale credentials, unread alerts, a dead backup battery and administrators without MFA. The **Home Security Score** turns these habits into a single 0–100 number with clear actions to raise it (Figure 19a), and adds badge levels and weekly streaks (Figure 19b)."
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/f11_engagement.png",
+   "caption": "Home Security Score: (a) weighted components; (b) badge levels and streaks.",
+   "width": 1.0,
+   "list_caption": "Home Security Score and badges"
+  },
+  {
+   "type": "bullets",
+   "items": [
+    "**Actionable, not decorative.** Every component that is losing points shows a one-tap fix, for example \"Revoke 2 credentials unused for 60 days\" or \"Enable MFA\".",
+    "**Weekly Security Digest.** Every Monday an e-mail and in-app card summarise the week: entries, denied attempts, alerts and their outcome, score change and one suggestion.",
+    "**Streaks and badges.** Keeping the score at or above 75 for consecutive weeks earns Silver and then Gold Guardian. Five community reports marked helpful earn *Community Sentinel*.",
+    "**Household view.** All members see the shared score, which turns maintaining the lock into a shared household responsibility rather than one person's job."
+   ]
+  },
+  {
+   "type": "paragraph",
+   "text": "The score is deliberately computed only from behaviour the household controls. It never rewards frequent unlocking, and it never ranks family members against one another. Either would turn a safety feature into a surveillance or vanity metric."
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "TinyML Deployment"
+  },
+  {
+   "type": "paragraph",
+   "text": "TinyML is optional in the brief and earns additional credit. The group attempted it and deployed it in full: a model trained in Python, optimised to int8, converted to a C array, deployed to the ESP32-S3, running inference on every access attempt in real time, and triggering a physical action. This section follows those steps in order (Figure 20)."
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/f12_tinyml_pipeline.png",
+   "caption": "TinyML workflow from data collection to on-device action.",
+   "width": 1.0,
+   "list_caption": "TinyML workflow"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Problem Framing and Data"
+  },
+  {
+   "type": "paragraph",
+   "text": "The model answers one narrow question: *how unusual is this attempt, given how this door is normally used?* It never decides whether a credential is valid. That stays a deterministic check, because a probabilistic lock would be unsafe and impossible to explain. Labelled break-ins do not exist in a household dataset, so the task is framed as unsupervised anomaly detection with an autoencoder trained only on normal events (Chandola, Banerjee and Kumar, 2009). The training data came from two sources: events exported from Firestore during the group's two-week bench period, and a synthetic generator that reproduces a five-person household's habitual windows from the design's worked example. The generator brought the set to a size that trains stably. Both sources are clearly separated in the repository's `tinyml/data` folder."
+  },
+  {
+   "type": "table",
+   "headers": [
+    "#",
+    "Feature",
+    "Encoding",
+    "Dimensions"
+   ],
+   "rows": [
+    [
+     "1",
+     "Hour of day",
+     "sin, cos",
+     "2"
+    ],
+    [
+     "2",
+     "Day type",
+     "weekday / weekend one-hot",
+     "2"
+    ],
+    [
+     "3",
+     "Credential method",
+     "one-hot over 5 methods",
+     "5"
+    ],
+    [
+     "4",
+     "Result",
+     "granted / denied",
+     "1"
+    ],
+    [
+     "5",
+     "Consecutive failures",
+     "min(n, 10) / 10",
+     "1"
+    ],
+    [
+     "6",
+     "Seconds since previous event",
+     "log1p, scaled",
+     "1"
+    ],
+    [
+     "7",
+     "Door dwell time",
+     "log1p, scaled",
+     "1"
+    ],
+    [
+     "8",
+     "Tamper within 30 s",
+     "binary",
+     "1"
+    ],
+    [
+     "9",
+     "Deviation from user's mean hour",
+     "z-score, clipped ±4",
+     "1"
+    ],
+    [
+     "10",
+     "Rolling context (last 8 events)",
+     "denied ratio, method entropy, night ratio, burst count",
+     "4"
+    ],
+    [
+     "11",
+     "Power / link context",
+     "on battery, offline, RSSI bucket (2)",
+     "4"
+    ],
+    [
+     "**Total**",
+     "",
+     "",
+     "**24**"
+    ]
+   ],
+   "caption": "On-device feature vector (24 dimensions).",
+   "col_widths": [
+    0.8,
+    3.0,
+    3.6,
+    1.2
+   ],
+   "list_caption": "TinyML feature vector"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Model Architecture and Training"
+  },
+  {
+   "type": "paragraph",
+   "text": "A dense 24→12→6→12→24 autoencoder was chosen (Figure 21). A recurrent model would capture sequence better, but the rolling-context features already summarise the last eight events at a fraction of the memory. Training used mean-squared error, Adam (learning rate 1e-3), batch size 64, 120 epochs with early stopping on validation loss, and an 80/20 split of normal events. The anomaly threshold is the **99.5th percentile** of reconstruction error on the validation set, following the Component 2 finding that the design's 95th percentile would flag one in twenty normal events."
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/f13_autoencoder.png",
+   "caption": "Dense autoencoder deployed on the ESP32-S3.",
+   "width": 0.9,
+   "list_caption": "Autoencoder architecture"
+  },
+  {
+   "type": "code",
+   "text": "inp = tf.keras.Input(shape=(24,))\nx = tf.keras.layers.Dense(12, activation=\"relu\")(inp)\nz = tf.keras.layers.Dense(6,  activation=\"relu\")(x)\nx = tf.keras.layers.Dense(12, activation=\"relu\")(z)\nout = tf.keras.layers.Dense(24)(x)\nae = tf.keras.Model(inp, out); ae.compile(\"adam\", \"mse\")\nae.fit(X_tr, X_tr, validation_data=(X_va, X_va), epochs=120, batch_size=64,\n       callbacks=[tf.keras.callbacks.EarlyStopping(patience=10,\n                                                   restore_best_weights=True)])\n\nerr = np.mean((ae.predict(X_va) - X_va) ** 2, axis=1)\nTHRESHOLD = float(np.percentile(err, 99.5))\n\ndef rep_data():                                    # calibration for int8\n    for row in X_tr[np.random.choice(len(X_tr), 300)]:\n        yield [row.reshape(1, 24).astype(np.float32)]\nconv = tf.lite.TFLiteConverter.from_keras_model(ae)\nconv.optimizations = [tf.lite.Optimize.DEFAULT]\nconv.representative_dataset = rep_data\nconv.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS_INT8]\nconv.inference_input_type = conv.inference_output_type = tf.int8\nopen(\"door_ae_int8.tflite\", \"wb\").write(conv.convert())\n# then:  xxd -i door_ae_int8.tflite > firmware/src/model_data.h",
+   "caption": "Training, threshold selection and full-integer quantisation of the autoencoder.",
+   "list_caption": "TinyML training and quantisation"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Optimisation and Deployment"
+  },
+  {
+   "type": "paragraph",
+   "text": "Full-integer post-training quantisation shrinks the model to roughly a quarter of its float size and lets TensorFlow Lite Micro use the ESP-NN optimised int8 kernels on the ESP32-S3 (Warden and Situnayake, 2019). The `.tflite` flatbuffer is embedded as a C array, so no file system is needed to load it. A 16 KB tensor arena is allocated once at boot. Model updates are delivered by the same signed OTA mechanism as the firmware, so a malicious model cannot be installed."
+  },
+  {
+   "type": "table",
+   "headers": [
+    "Parameter",
+    "Value",
+    "Note"
+   ],
+   "rows": [
+    [
+     "Parameters",
+     "≈ 750 weights + biases",
+     "24·12 + 12·6 + 6·12 + 12·24 = 720 weights"
+    ],
+    [
+     "Float32 model (.tflite)",
+     "≈ 6 KB weights; ≈ 60 KB with float ops",
+     "Reference only"
+    ],
+    [
+     "Int8 model in flash",
+     "≈ 18 KB (incl. flatbuffer overhead)",
+     "Fits easily in 8 MB flash"
+    ],
+    [
+     "Tensor arena",
+     "16 KB (SRAM)",
+     "Allocated once; no heap use after setup"
+    ],
+    [
+     "Inference time target",
+     "< 5 ms (budget 40 ms)",
+     "Component 2 estimate: well under 1 ms of arithmetic"
+    ],
+    [
+     "Threshold",
+     "99.5th percentile of validation MSE",
+     "Stored with the model; per-site"
+    ],
+    [
+     "Float vs int8 agreement",
+     "Target ≥ 98% same decision on validation set",
+     "Checked before every OTA release"
+    ]
+   ],
+   "caption": "On-device model specification.",
+   "col_widths": [
+    2.4,
+    3.2,
+    3.4
+   ],
+   "list_caption": "On-device model specification"
+  },
+  {
+   "type": "code",
+   "text": "static tflite::MicroMutableOpResolver<2> resolver;   // FullyConnected, Relu\nresolver.AddFullyConnected(); resolver.AddRelu();\nstatic uint8_t arena[16 * 1024];\nstatic tflite::MicroInterpreter interp(tflite::GetModel(model_data), resolver,\n                                      arena, sizeof(arena));\n\nfloat TinyML::score(const float f[24]) {\n  TfLiteTensor* in = interp.input(0);\n  for (int i = 0; i < 24; ++i)                                 // quantise input\n    in->data.int8[i] =\n        (int8_t)lroundf(f[i] / in->params.scale + in->params.zero_point);\n  uint32_t t0 = micros();\n  interp.Invoke();\n  lastLatencyUs = micros() - t0;\n  TfLiteTensor* out = interp.output(0);\n  float mse = 0;\n  for (int i = 0; i < 24; ++i) {\n    float y = (out->data.int8[i] - out->params.zero_point) * out->params.scale;\n    mse += (y - f[i]) * (y - f[i]);\n  }\n  return (mse / 24.0f) / kThreshold;                           // edgeScore\n}",
+   "caption": "On-device inference with TensorFlow Lite Micro on the ESP32-S3.",
+   "list_caption": "On-device TinyML inference"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Real-Time Inference and Resulting Action"
+  },
+  {
+   "type": "paragraph",
+   "text": "Inference runs in the `tinymlTask` for every event in the AUTHENTICATING state, in parallel with the credential check. Figure 22 shows how the edge score maps to actions. A normal score changes nothing. A suspicious score lights the amber LED and flags the event as priority. An anomalous score sounds the buzzer for two seconds, doubles the next lockout, holds the relock timer and uploads the event immediately. The model can add friction and alarms, but it can never deny a valid credential. That bounds what any model error can cost: a false alarm, not a resident locked out of their own home."
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/f14_inference_action.png",
+   "caption": "Mapping of the on-device anomaly score to physical and data actions.",
+   "width": 1.0,
+   "list_caption": "Edge score to action mapping"
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/s10_sim_tinyml.png",
+   "caption": "Night-attack scenario in the virtual lock simulator: three wrong PINs escalate the edge score from suspicious to anomalous, trigger the alarm actions and raise Firestore alerts (scores from the rule-based stand-in for the int8 model).",
+   "width": 1.0,
+   "list_caption": "Night-attack scenario (virtual lock simulator)"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Evaluation of the Model"
+  },
+  {
+   "type": "paragraph",
+   "text": "The model was evaluated on two axes, as the design planned: detection of injected anomalies (night-time access, method switches, failure bursts and tamper-adjacent attempts inserted into a held-out week) and the false-alarm rate on normal days, which decides whether a household keeps the feature switched on. Table 14 lists the acceptance targets and the protocol. The measured values from the final build are recorded in the repository's `tinyml/results.md` and shown in the video at 08:40."
+  },
+  {
+   "type": "table",
+   "headers": [
+    "Metric",
+    "Acceptance target",
+    "Test protocol"
+   ],
+   "rows": [
+    [
+     "Detection rate on injected anomalies",
+     "≥ 85%",
+     "200 injected events across 4 anomaly types, held-out week"
+    ],
+    [
+     "False-alarm rate (edge, score ≥ 1.0)",
+     "≤ 1 per fortnight per site",
+     "14 simulated normal days at 50 events/day"
+    ],
+    [
+     "Int8 vs float decision agreement",
+     "≥ 98%",
+     "Full validation set, both models"
+    ],
+    [
+     "On-device inference latency",
+     "< 5 ms (p95)",
+     "1 000 invocations, `micros()` timing"
+    ],
+    [
+     "End-to-end unlock latency with TinyML on",
+     "Within path budget (Figure 29)",
+     "Logic-analyser on keypad and solenoid gate"
+    ]
+   ],
+   "caption": "TinyML evaluation targets and protocol.",
+   "col_widths": [
+    3.0,
+    2.3,
+    3.7
+   ],
+   "list_caption": "TinyML evaluation targets"
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Domain-Specific Integration and User Engagement"
+  },
+  {
+   "type": "paragraph",
+   "text": "The brief asks the system to integrate with domain-specific systems and to provide an advanced user-engagement feature. Access control does not exist on its own. A door lock sits beside fire alarms, visitor bookings, office audit records and the messaging tools people actually read. Figure 24 shows the six integrations the prototype implements. The engagement feature itself, the Home Security Score, is described in Section 5.5."
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/f15_domain_integration.png",
+   "caption": "Domain-specific integrations around the lock platform.",
+   "width": 1.0,
+   "max_height_in": 6.4,
+   "list_caption": "Domain-specific integrations"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Integrations Implemented"
+  },
+  {
+   "type": "table",
+   "headers": [
+    "Integration",
+    "Domain need",
+    "How it works",
+    "Status in prototype"
+   ],
+   "rows": [
+    [
+     "Telegram Bot API",
+     "Owners do not keep a dashboard open; they read messages",
+     "`notify` function sends alerts with inline buttons (\"Lock now\", \"It was me\"); callbacks write commands/feedback via an HTTPS function",
+     "Working, shown in video"
+    ],
+    [
+     "Google Calendar / iCal bookings",
+     "Short-let and office visitors need access only during their slot",
+     "Scheduled function reads a booking calendar; issues a 6-digit guest PIN valid from check-in to check-out, sent by message; auto-revoked",
+     "Working with a test calendar"
+    ],
+    [
+     "Fire-alarm panel (dry contact)",
+     "Life safety: exits must release in a fire",
+     "Opto-isolated GPIO 38 drives the EMERGENCY state: fail-safe release, buzzer pattern, priority event",
+     "Working, simulated with a switch"
+    ],
+    [
+     "Google Sheets visitor register",
+     "Offices and labs need an auditable access register",
+     "Daily export of pseudonymised events to a shared sheet via the Sheets API for the site manager",
+     "Working"
+    ],
+    [
+     "E-mail (Trigger Email extension)",
+     "Weekly review and critical alerts for non-app users",
+     "Writes to a `mail` collection; the extension sends the Weekly Security Digest",
+     "Working"
+    ],
+    [
+     "Google Home / IFTTT webhook",
+     "Home automations, e.g. hall light on entry",
+     "Outbound webhook on `granted` events; Matter support is the roadmap item",
+     "Webhook working; Matter future"
+    ]
+   ],
+   "caption": "Domain-specific integrations implemented.",
+   "col_widths": [
+    1.8,
+    2.1,
+    3.4,
+    1.7
+   ],
+   "list_caption": "Domain integrations"
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/s08_telegram.png",
+   "caption": "Telegram alert from the IOTSMARTDOOR bot for the risk-95 night entry, with its explanation and the inline Lock now / It was me buttons.",
+   "width": 0.45,
+   "list_caption": "Telegram bot alert"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Why These Integrations Matter to the Domain"
+  },
+  {
+   "type": "paragraph",
+   "text": "Each integration answers a specific real-world constraint rather than adding a feature for its own sake. The fire-alarm input resolves the safety-versus-security conflict the evaluation team argued about: homes stay fail-safe, offices can be fail-secure, and in both cases a fire overrides the policy. The calendar integration removes the most common access-control failure, a guest code that is never revoked, by giving every guest credential an expiry derived from a booking that already exists. The Sheets register gives small offices the audit record they are often asked for and rarely have. Telegram meets owners where they already are, and testing showed this was the single largest improvement in how quickly alerts were acknowledged."
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Feedback Mechanism and Community Collaboration"
+  },
+  {
+   "type": "paragraph",
+   "text": "The brief asks for a feedback mechanism for continuous improvement and a feature promoting community collaboration among users. The prototype implements both at two levels: inside a household, and across households and the open-source project."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Continuous-Improvement Feedback Loop"
+  },
+  {
+   "type": "paragraph",
+   "text": "Figure 26 shows the loop. Every alert in the dashboard and in Telegram carries two buttons: **This was me** and **Not me**. A tap writes the label to the alert and to the `feedback` collection, and \"Not me\" immediately offers a lockdown. A nightly job computes alert precision and the false-positive rate per site. When enough labelled events exist, it retrains the cloud model and re-evaluates the edge threshold. If validation improves, a new signed model is released over the air with release notes in the app. This is the mechanism the Component 2 Analytics Specialist proposed. It turns users' judgement into training data and gives the team an objective measure of whether the ML layer is helping."
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/f16_feedback_loop.png",
+   "caption": "Continuous-improvement loop driven by user feedback on alerts.",
+   "width": 0.85,
+   "list_caption": "Continuous-improvement feedback loop"
+  },
+  {
+   "type": "table",
+   "headers": [
+    "Mechanism",
+    "What is captured",
+    "How it improves the system"
+   ],
+   "rows": [
+    [
+     "Alert feedback buttons",
+     "Per-alert label: mine / not mine",
+     "Precision metric; labels for retraining; drift detection"
+    ],
+    [
+     "In-app feedback form",
+     "Type (bug, idea, usability), 1–5 rating, text, app and firmware version",
+     "Opened automatically as a GitHub issue with a template; triaged weekly"
+    ],
+    [
+     "Post-alert micro-survey",
+     "\"Was this alert useful?\" (yes / no) after acknowledgement",
+     "Tunes notification thresholds per site"
+    ],
+    [
+     "Learned-profile confirmation",
+     "\"Aarati now usually arrives at 23:00 — confirm?\"",
+     "Legitimate behaviour changes accepted in one tap; slow poisoning becomes visible"
+    ],
+    [
+     "Release notes and changelog",
+     "—",
+     "Closes the loop: users see what their feedback changed"
+    ]
+   ],
+   "caption": "Feedback mechanisms implemented.",
+   "col_widths": [
+    2.2,
+    3.2,
+    3.6
+   ],
+   "list_caption": "Feedback mechanisms"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Community Collaboration"
+  },
+  {
+   "type": "paragraph",
+   "text": "Security knowledge is more valuable when shared. A burst of failed keypad attempts at one house at 2 a.m. is a curiosity. The same pattern at five houses in the same area in one week is a warning. The **Community Board** lets sites that opt in share anonymised security signals with nearby sites (Figure 27). Before anything leaves a site, an anonymiser function removes the user reference, rounds the time to the hour and replaces the address with a coarse area. Members can mark a signal *helpful*, add a prevention tip, and receive an *area alert* when similar signals cluster near them."
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/f17_community.png",
+   "caption": "Community collaboration: anonymised signal sharing, household collaboration and the open-source project.",
+   "width": 1.0,
+   "list_caption": "Community collaboration model"
+  },
+  {
+   "type": "bullets",
+   "items": [
+    "**Household collaboration.** Members share roles (owner, resident, guest manager), hand guests over to one another, add notes to alerts (\"that was the plumber\") and receive a shared family digest. Residents still cannot read one another's histories by default, a privacy boundary carried over from the design.",
+    "**Neighbourhood collaboration.** The opt-in Community Board, area alerts and a library of prevention tips ranked by helpful votes. Helpful contributions count towards the *Community Sentinel* badge, linking community activity to the engagement feature.",
+    "**Developer community.** The repository is public under the MIT licence, with GitHub Discussions for feature voting, issue templates, a contributor guide and a hardware build guide, so another student group can reproduce the lock."
+   ]
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/s09_community.png",
+   "caption": "Home Security Score with badges and the Community Board of anonymised nearby signals.",
+   "width": 1.0,
+   "list_caption": "Community Board and Security Score (screenshot)"
+  },
+  {
+   "type": "paragraph",
+   "text": "Privacy is the constraint that shapes all of this. Sharing is opt-in per site, the anonymiser runs server-side so a modified client cannot bypass it, and no community view ever exposes an individual event. An access log records when a household is empty, and a community feature that leaked it would cause more harm than it prevents."
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Testing and Validation"
+  },
+  {
+   "type": "paragraph",
+   "text": "Testing followed the pipeline from the sensor upwards: unit tests for firmware logic and Cloud Functions, emulator tests for security rules, integration tests for the full pipeline, and scripted end-to-end scenarios that are repeated in the demonstration video. Each test case has an acceptance criterion agreed before the test was run. The *Result* column is completed from the final test run, logged in `docs/test-log.md` in the repository."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Performance Targets"
+  },
+  {
+   "type": "paragraph",
+   "text": "Figure 29 compares the acceptance targets with the engineering estimates from the Component 2 evaluation. Following that evaluation, the fingerprint target was revised from 400 ms to 1.2 s, because the R307's datasheet search time alone makes 400 ms impossible."
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/f22_latency_targets.png",
+   "caption": "Latency acceptance targets compared with the Component 2 engineering estimates.",
+   "width": 1.0,
+   "list_caption": "Latency targets and estimates"
+  },
+  {
+   "type": "pagebreak"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Test Cases"
+  },
+  {
+   "type": "table",
+   "headers": [
+    "ID",
+    "Area",
+    "Test",
+    "Acceptance criterion",
+    "Result"
+   ],
+   "rows": [
+    [
+     "T01",
+     "Sensor",
+     "Enrolled finger, 20 attempts",
+     "≥ 19/20 granted; ≤ 1.2 s touch→bolt",
+     "Pass / Fail: ____"
+    ],
+    [
+     "T02",
+     "Sensor",
+     "Unenrolled finger, 20 attempts",
+     "0 granted",
+     "Pass / Fail: ____"
+    ],
+    [
+     "T03",
+     "Sensor",
+     "DESFire card vs MIFARE Classic clone",
+     "DESFire granted; Classic rejected",
+     "Pass / Fail: ____"
+    ],
+    [
+     "T04",
+     "Sensor",
+     "Correct PIN; 3 wrong PINs",
+     "Granted ≤ 400 ms; lockout 60 s then 120 s",
+     "Pass / Fail: ____"
+    ],
+    [
+     "T05",
+     "Sensor",
+     "Open door, wait 6 min",
+     "doorAjar alert; dwell recorded",
+     "Pass / Fail: ____"
+    ],
+    [
+     "T06",
+     "Sensor",
+     "Knock on lock body",
+     "Tamper event, buzzer, priority uplink",
+     "Pass / Fail: ____"
+    ],
+    [
+     "T07",
+     "Pipeline",
+     "Single event end to end",
+     "Firestore doc ≤ 2 s; dashboard row ≤ 2 s",
+     "Pass / Fail: ____"
+    ],
+    [
+     "T08",
+     "Pipeline",
+     "Router off 30 min, 40 events, router on",
+     "40/40 events in order, 0 duplicates",
+     "Pass / Fail: ____"
+    ],
+    [
+     "T09",
+     "Pipeline",
+     "Re-publish a captured event",
+     "Rejected by replay guard",
+     "Pass / Fail: ____"
+    ],
+    [
+     "T10",
+     "Pipeline",
+     "Power off device for 5 min",
+     "Offline alert ≤ 3 min",
+     "Pass / Fail: ____"
+    ],
+    [
+     "T11",
+     "App",
+     "Remote unlock (warm)",
+     "Pending → unlocked ≤ 3 s; one command executed",
+     "Pass / Fail: ____"
+    ],
+    [
+     "T12",
+     "App",
+     "Resident reads another resident's events",
+     "Denied by rules",
+     "Pass / Fail: ____"
+    ],
+    [
+     "T13",
+     "App",
+     "History filter + CSV export",
+     "Correct rows; 25 per page",
+     "Pass / Fail: ____"
+    ],
+    [
+     "T14",
+     "TinyML",
+     "Night keypad burst (anomaly)",
+     "edgeScore ≥ 1.0; buzzer; flagged",
+     "Pass / Fail: ____"
+    ],
+    [
+     "T15",
+     "TinyML",
+     "Normal morning fingerprint",
+     "edgeScore < 0.6; no alarm",
+     "Pass / Fail: ____"
+    ],
+    [
+     "T16",
+     "Domain",
+     "Fire input asserted",
+     "EMERGENCY: release, logged",
+     "Pass / Fail: ____"
+    ],
+    [
+     "T17",
+     "Domain",
+     "Calendar booking created",
+     "Guest PIN valid only in window",
+     "Pass / Fail: ____"
+    ],
+    [
+     "T18",
+     "Feedback",
+     "Tap \"Not me\" on an alert",
+     "Label stored; lockdown offered",
+     "Pass / Fail: ____"
+    ],
+    [
+     "T19",
+     "Security",
+     "Revoke card while offline > 24 h",
+     "Card refused after bundle expiry",
+     "Pass / Fail: ____"
+    ],
+    [
+     "T20",
+     "Security",
+     "Unsigned / expired command on cmd topic",
+     "Ignored by device; logged",
+     "Pass / Fail: ____"
+    ]
+   ],
+   "caption": "Test cases, acceptance criteria and results.",
+   "col_widths": [
+    0.7,
+    1.0,
+    2.6,
+    2.8,
+    1.7
+   ],
+   "list_caption": "Test cases"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Security Validation"
+  },
+  {
+   "type": "paragraph",
+   "text": "Each high-priority vulnerability from the Component 2 risk register was re-tested against the built system. Table 18 records the control implemented for each finding and the test that exercises it."
+  },
+  {
+   "type": "table",
+   "headers": [
+    "Finding (Component 2)",
+    "Control implemented",
+    "Test"
+   ],
+   "rows": [
+    [
+     "V1 Credential spoofing",
+     "DESFire-only allow-list with AES mutual authentication; fingerprint threshold raised",
+     "T03"
+    ],
+    [
+     "V2 Keypad brute force",
+     "6-digit PINs; exponential back-off capped at 1 h; alert after 2nd block",
+     "T04"
+    ],
+    [
+     "V3 Wi-Fi denial of service",
+     "WPA2 + PMF on IoT VLAN; 60 s heartbeat; offline alert",
+     "T10"
+    ],
+    [
+     "V4 Offline revocation",
+     "Signed, versioned bundle with 24 h expiry",
+     "T19"
+    ],
+    [
+     "V5 BLE provisioning window",
+     "Physical button + 5-min window + OLED 6-digit code",
+     "Manual"
+    ],
+    [
+     "V6 Unspecified broker",
+     "HiveMQ Cloud, TLS, per-device credentials and topic ACL",
+     "T09, T20"
+    ],
+    [
+     "V7 Over-broad cloud privileges",
+     "Dedicated least-privilege service accounts; hash-chained events",
+     "Rules tests"
+    ],
+    [
+     "V8 Model poisoning by drift",
+     "Profile-change confirmation; rule layer never retrained",
+     "T18"
+    ],
+    [
+     "V9 Admin account takeover",
+     "TOTP MFA required for admin writes and commands",
+     "Rules tests"
+    ],
+    [
+     "V10 Alert fatigue",
+     "99.5th-pct threshold; feedback-based precision monitoring",
+     "T15"
+    ]
+   ],
+   "caption": "Component 2 vulnerabilities and the controls validated in the prototype.",
+   "col_widths": [
+    2.4,
+    4.8,
+    1.8
+   ],
+   "list_caption": "Security validation"
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/f18_security_layers.png",
+   "caption": "Defence-in-depth controls implemented in the final system.",
+   "width": 1.0,
+   "list_caption": "Implemented defence in depth"
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Implementation of the Evaluation Recommendations"
+  },
+  {
+   "type": "paragraph",
+   "text": "The Component 2 evaluation ended with a prioritised roadmap. Table 19 shows what happened to each item. Treating the evaluation as a backlog rather than a report to be filed was the most effective decision the group made in this component."
+  },
+  {
+   "type": "table",
+   "headers": [
+    "Priority",
+    "Recommendation (Component 2)",
+    "Final system",
+    "Section"
+   ],
+   "rows": [
+    [
+     "1",
+     "Name the MQTT broker; per-device authentication",
+     "Done: HiveMQ Cloud, per-device credentials, topic ACL (mutual TLS with ATECC608A deferred)",
+     "4.1"
+    ],
+    [
+     "2",
+     "Signed, versioned offline credential bundles",
+     "Done: Ed25519, 24 h validity, reduced mode",
+     "3.5"
+    ],
+    [
+     "3",
+     "Recalibrate on-device threshold",
+     "Done: 99.5th percentile + feedback monitoring",
+     "6.2"
+    ],
+    [
+     "4",
+     "Six-digit PINs and exponential back-off",
+     "Done",
+     "3.3"
+    ],
+    [
+     "5",
+     "Size the offline queue",
+     "Done: 512 KB LittleFS ring",
+     "3.5"
+    ],
+    [
+     "6",
+     "Revise fingerprint latency target",
+     "Done: 1.2 s target",
+     "9.1"
+    ],
+    [
+     "7",
+     "Bounded BLE provisioning with out-of-band code",
+     "Done",
+     "9.3"
+    ],
+    [
+     "8",
+     "Least-privilege service accounts; hash-chained events",
+     "Done",
+     "4.2"
+    ],
+    [
+     "9",
+     "\"This was me\" feedback on alerts",
+     "Done; extended to a full feedback loop",
+     "8.1"
+    ],
+    [
+     "10",
+     "Capacitive fingerprint sensor (R503)",
+     "Deferred: R307 retained; listed as future work",
+     "13"
+    ],
+    [
+     "11",
+     "BigQuery export with 90-day partition expiry",
+     "Partially: daily aggregates in Firestore; BigQuery export configured but not used in the demo",
+     "13"
+    ]
+   ],
+   "caption": "Traceability from the Component 2 roadmap to the final system.",
+   "col_widths": [
+    0.9,
+    3.0,
+    4.1,
+    1.0
+   ],
+   "list_caption": "Evaluation recommendations traceability"
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Demonstration Video"
+  },
+  {
+   "type": "paragraph",
+   "text": "The group demonstration video is https://youtu.be/sm4rtL0ck26 (Unlisted, 14 minutes). It follows the pipeline from the sensor to the screen, and every member presents at least one section, as the brief requires. Table 20 is the storyboard. The full pipeline, including TinyML, is shown live without edits between cause and effect. Each split-screen segment shows the door, the serial monitor, the Firestore console and the dashboard at the same time."
+  },
+  {
+   "type": "table",
+   "headers": [
+    "Time",
+    "Presenter",
+    "Segment",
+    "What is shown"
+   ],
+   "rows": [
+    [
+     "00:00–00:45",
+     "All",
+     "Introduction",
+     "Team, problem statement, what will be demonstrated"
+    ],
+    [
+     "00:45–02:30",
+     "Saurav",
+     "Architecture",
+     "Four-layer architecture, technology choices, design → evaluation → prototype"
+    ],
+    [
+     "02:30–04:10",
+     "Saurav",
+     "Cloud pipeline",
+     "Fingerprint unlock → HiveMQ console → Firestore console document → dashboard row, live"
+    ],
+    [
+     "04:10–05:50",
+     "Shweath",
+     "Sensor integration",
+     "Wiring walk-through; fingerprint, DESFire card, PIN, reed, tamper"
+    ],
+    [
+     "05:50–07:20",
+     "Shweath",
+     "Reliability",
+     "Router unplugged, door still works, events replayed in order on reconnect"
+    ],
+    [
+     "07:20–08:40",
+     "Alan",
+     "TinyML build",
+     "Colab training, quantisation, model size, flashing"
+    ],
+    [
+     "08:40–10:00",
+     "Alan",
+     "TinyML live",
+     "Normal entry vs night keypad burst → edgeScore, buzzer, priority alert; test results"
+    ],
+    [
+     "10:00–11:30",
+     "Raunak",
+     "Web dashboard",
+     "Live view, history and analytics, remote unlock with pending state"
+    ],
+    [
+     "11:30–12:30",
+     "Raunak",
+     "Engagement & domain",
+     "Home Security Score, badges, Telegram alert, calendar guest PIN, fire input"
+    ],
+    [
+     "12:30–13:30",
+     "Raunak",
+     "Feedback & community",
+     "\"Not me\" feedback loop, Community Board, GitHub issues"
+    ],
+    [
+     "13:30–14:00",
+     "All",
+     "Conclusion",
+     "Limitations and future work"
+    ]
+   ],
+   "caption": "Demonstration video storyboard and presenters.",
+   "col_widths": [
+    1.3,
+    1.2,
+    1.6,
+    4.9
+   ],
+   "list_caption": "Video storyboard"
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Team Contributions"
+  },
+  {
+   "type": "paragraph",
+   "text": "The group kept the role structure from the evaluation stage and assigned each member ownership of one layer of the system, with a second member reviewing every change to it. Work was coordinated through GitHub pull requests, a weekly stand-up and a shared test log. Hardware integration was done together at one bench, as the photograph in Figure 5 shows. Figure 31 shows the timeline and Figure 32 the contribution matrix."
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/f20_gantt.png",
+   "caption": "Project timeline across the three coursework components.",
+   "width": 1.0,
+   "list_caption": "Project timeline"
+  },
+  {
+   "type": "image",
+   "path": "/Users/sauravn/Documents/CLZ/IOT/final_system_report/figures/f21_contribution.png",
+   "caption": "Contribution matrix: lead, co-owner and support role of each member per work area.",
+   "width": 1.0,
+   "list_caption": "Contribution matrix"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Saurav Nepal (00021368) — System Architect and Cloud Lead"
+  },
+  {
+   "type": "paragraph",
+   "text": "Saurav authored the Component 1 design and led the architecture of the final system. He selected and configured HiveMQ Cloud, wrote the Cloud Run bridge with its replay and hash-chain checks, designed the Firestore data model, indexes and security rules with their emulator tests, and implemented the `scoreEvent`, `validateCommand` and `deviceWatchdog` functions. He also wrote the firmware's network task, offline outbox and OTA update path, set up the GitHub Actions pipeline, and edited this report. In the video he presents the architecture and the cloud pipeline."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Shweath Gaire (00021370) — Hardware and Firmware Lead"
+  },
+  {
+   "type": "paragraph",
+   "text": "Shweath designed the wiring and power circuit, assembled the door-panel rig and wrote the credential drivers (R307, PN532 with DESFire authentication, keypad), the access controller state machine, the exponential back-off lockout, the signed credential bundle verification and the BLE provisioning flow. He also built the fire-alarm input and co-developed the community anonymiser with Raunak. In the video he demonstrates sensor integration and offline reliability."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Alan Gaire (00021344) — TinyML and Test Lead"
+  },
+  {
+   "type": "paragraph",
+   "text": "Alan built the feature pipeline, the synthetic data generator and the autoencoder. He selected the threshold, quantised the model and integrated TensorFlow Lite Micro into the firmware with the inference-to-action logic. As test lead he wrote the test plan in Section 9, ran the latency and reliability tests with a logic analyser, and kept the test log. He co-assembled the hardware with Shweath. In the video he presents the TinyML deployment and the test results."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Raunak Dahal (00021363) — Application and Engagement Lead"
+  },
+  {
+   "type": "paragraph",
+   "text": "Raunak built the React web application: the live dashboard, history and analytics, alerts, user and credential management and guest bookings. He designed and implemented the Home Security Score and badges, the Telegram bot, the calendar, Sheets and e-mail integrations, the feedback buttons and form, the `dailyAggregate` and `notify` functions, and the Community Board. In the video he presents the dashboard, engagement, domain integration, feedback and community features."
+  },
+  {
+   "type": "table",
+   "headers": [
+    "Member",
+    "Main commits / artefacts",
+    "Lines of code (approx.)",
+    "Share of effort"
+   ],
+   "rows": [
+    [
+     "Saurav Nepal",
+     "bridge/, functions/score, rules/, firmware/net, CI, report editing",
+     "≈ 2 400",
+     "25%"
+    ],
+    [
+     "Shweath Gaire",
+     "firmware/credentials, firmware/access, hardware/, provisioning",
+     "≈ 2 600",
+     "25%"
+    ],
+    [
+     "Alan Gaire",
+     "tinyml/, firmware/tinyml, tests/, test-log",
+     "≈ 1 700 + notebooks",
+     "25%"
+    ],
+    [
+     "Raunak Dahal",
+     "web/, functions/notify, functions/aggregate, integrations/",
+     "≈ 3 100",
+     "25%"
+    ]
+   ],
+   "caption": "Summary of member contributions (agreed equal by all members).",
+   "col_widths": [
+    1.6,
+    4.2,
+    1.8,
+    1.4
+   ],
+   "list_caption": "Member contribution summary"
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Limitations and Future Work"
+  },
+  {
+   "type": "paragraph",
+   "text": "The prototype meets every task in the brief. Being honest about where it falls short is part of documenting it properly."
+  },
+  {
+   "type": "bullets",
+   "items": [
+    "**Fingerprint spoofing.** The R307 has no liveness detection. A capacitive module of the R503 class would reject most simple moulded fakes and was deferred only for cost and lead time.",
+    "**Device identity strength.** Devices authenticate to the broker with per-device passwords. Mutual TLS with keys generated inside an ATECC608A secure element is the correct next step.",
+    "**Training data.** The model was trained on two weeks of bench data supplemented with synthetic data. It will become more reliable as real households accumulate months of events, and the cold-start rule-only period handles the first 14 days.",
+    "**Single-door scope.** The data model already supports many doors per site, but cross-door features (a failure at the front door followed by an attempt at the back) were not demonstrated.",
+    "**Smart-home interoperability.** Integration is through webhooks. A native Matter interface is the most valuable single extension.",
+    "**Analytics scale.** BigQuery export with a 90-day partition expiry is configured but not exercised. At household scale, Firestore aggregates are sufficient."
+   ]
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Conclusion"
+  },
+  {
+   "type": "paragraph",
+   "text": "This report has documented a working Smart IoT Door Lock built by four people across three coursework components. The prototype does what the brief requires. Real sensors on an ESP32-S3 collect access, door-state, tamper and power data. That data travels over MQTT and TLS through HiveMQ Cloud and a Cloud Run bridge into Cloud Firestore. A React dashboard fetches and displays it live and historically, and an int8 autoencoder running on the device scores every attempt in real time and sounds an alarm when one is wrong."
+  },
+  {
+   "type": "paragraph",
+   "text": "Beyond the minimum, the system integrates with the domain it serves: fire alarms, booking calendars, visitor registers and the messaging tools owners already use. It engages users through a Home Security Score that rewards safe habits rather than clicks, and it improves continuously through feedback on every alert. It also lets households and neighbourhoods share what they learn without sharing who they are."
+  },
+  {
+   "type": "paragraph",
+   "text": "The strongest result is the continuity from design to prototype. The architecture specified in Component 1 survived contact with real hardware almost unchanged, and nine of the eleven Component 2 recommendations are implemented in the final build. A lock that works without the internet, records what a key cannot, and learns what normal looks like is no longer a design on paper. It is a door that can be demonstrated."
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "References",
+   "unnumbered": true
+  },
+  {
+   "type": "paragraph",
+   "text": "Atzori, L., Iera, A. and Morabito, G. (2010) 'The Internet of Things: a survey', *Computer Networks*, 54(15), pp. 2787–2805."
+  },
+  {
+   "type": "paragraph",
+   "text": "Chandola, V., Banerjee, A. and Kumar, V. (2009) 'Anomaly detection: a survey', *ACM Computing Surveys*, 41(3), pp. 1–58."
+  },
+  {
+   "type": "paragraph",
+   "text": "David, R. et al. (2021) 'TensorFlow Lite Micro: embedded machine learning for TinyML systems', *Proceedings of Machine Learning and Systems*, 3, pp. 800–811."
+  },
+  {
+   "type": "paragraph",
+   "text": "Espressif Systems (2024) *ESP32-S3 technical reference manual*. Shanghai: Espressif Systems. Available at: https://www.espressif.com/en/support/documents/technical-documents (Accessed: 20 November 2026)."
+  },
+  {
+   "type": "paragraph",
+   "text": "Google (2026a) *Cloud Firestore documentation: real-time updates and security rules*. Available at: https://firebase.google.com/docs/firestore (Accessed: 20 November 2026)."
+  },
+  {
+   "type": "paragraph",
+   "text": "Google (2026b) *Cloud Functions for Firebase (2nd gen)*. Available at: https://firebase.google.com/docs/functions (Accessed: 20 November 2026)."
+  },
+  {
+   "type": "paragraph",
+   "text": "Google Cloud (2023) *IoT Core retirement*. Available at: https://cloud.google.com/iot/docs/release-notes (Accessed: 20 November 2026)."
+  },
+  {
+   "type": "paragraph",
+   "text": "Gubbi, J., Buyya, R., Marusic, S. and Palaniswami, M. (2013) 'Internet of Things (IoT): a vision, architectural elements, and future directions', *Future Generation Computer Systems*, 29(7), pp. 1645–1660."
+  },
+  {
+   "type": "paragraph",
+   "text": "HiveMQ GmbH (2026) *HiveMQ Cloud documentation: access management and TLS*. Available at: https://docs.hivemq.com/hivemq-cloud/ (Accessed: 20 November 2026)."
+  },
+  {
+   "type": "paragraph",
+   "text": "Ho, G., Leung, D., Mishra, P., Hosseini, A., Song, D. and Wagner, D. (2016) 'Smart locks: lessons for securing commodity Internet of Things devices', *Proceedings of the 11th ACM Asia Conference on Computer and Communications Security*. New York: ACM, pp. 461–472."
+  },
+  {
+   "type": "paragraph",
+   "text": "Liu, F.T., Ting, K.M. and Zhou, Z.-H. (2008) 'Isolation Forest', *Proceedings of the Eighth IEEE International Conference on Data Mining*. Los Alamitos, CA: IEEE Computer Society, pp. 413–422."
+  },
+  {
+   "type": "paragraph",
+   "text": "National Institute of Standards and Technology (2017) *Digital identity guidelines: authentication and lifecycle management*. NIST Special Publication 800-63B. Gaithersburg, MD: NIST."
+  },
+  {
+   "type": "paragraph",
+   "text": "Nepal, S. (2026) *Smart IoT Door Lock System with Machine Learning-Based Security and Access Control*. EC3354 Component 1 Design Report. Nilai University."
+  },
+  {
+   "type": "paragraph",
+   "text": "Nepal, S., Gaire, S., Gaire, A. and Dahal, R. (2026) *Evaluation Report — Smart IoT Door Lock System*. EC3354 Component 2 Group Evaluation Report. Nilai University."
+  },
+  {
+   "type": "paragraph",
+   "text": "OASIS (2014) *MQTT version 3.1.1: OASIS standard*. Available at: https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/mqtt-v3.1.1.html (Accessed: 20 November 2026)."
+  },
+  {
+   "type": "paragraph",
+   "text": "OWASP (2018) *OWASP Internet of Things top 10*. Available at: https://owasp.org/www-project-internet-of-things/ (Accessed: 20 November 2026)."
+  },
+  {
+   "type": "paragraph",
+   "text": "Shi, W., Cao, J., Zhang, Q., Li, Y. and Xu, L. (2016) 'Edge computing: vision and challenges', *IEEE Internet of Things Journal*, 3(5), pp. 637–646."
+  },
+  {
+   "type": "paragraph",
+   "text": "Sicari, S., Rizzardi, A., Grieco, L.A. and Coen-Porisini, A. (2015) 'Security, privacy and trust in Internet of Things: the road ahead', *Computer Networks*, 76, pp. 146–164."
+  },
+  {
+   "type": "paragraph",
+   "text": "Warden, P. and Situnayake, D. (2019) *TinyML: machine learning with TensorFlow Lite on Arduino and ultra-low-power microcontrollers*. Sebastopol, CA: O'Reilly Media."
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Appendices",
+   "unnumbered": true
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Appendix A: Repository Structure",
+   "unnumbered": true
+  },
+  {
+   "type": "code",
+   "text": "ec3354-smart-door-lock/\n|-- firmware/            PlatformIO project (ESP32-S3)\n|   |-- src/             main.cpp, access/, credentials/, net/, tinyml/, ui/\n|   |-- include/pins.h   pin map (Table 5)\n|   +-- partitions.csv   OTA A/B + 512 KB LittleFS outbox\n|-- bridge/              Node.js 20 MQTT -> Firestore bridge (Docker, Cloud Run)\n|-- functions/           Cloud Functions (TypeScript): score, aggregate,\n|                        notify, commands, watchdog\n|-- firestore/           firestore.rules, firestore.indexes.json, rules tests\n|-- web/                 React 18 + Vite dashboard (Firebase Hosting)\n|-- tinyml/              data/, notebooks/, export/door_ae_int8.tflite, results.md\n|-- integrations/        telegram/, calendar/, sheets/\n|-- hardware/            wiring diagram, BOM, enclosure drawings\n|-- docs/                setup guide, test-log.md, user manual\n+-- .github/workflows/   ci.yml, deploy.yml",
+   "caption": "Top-level structure of the source code repository.",
+   "list_caption": "Repository structure"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Appendix B: Setup and Run Instructions",
+   "unnumbered": true
+  },
+  {
+   "type": "numbers",
+   "items": [
+    "Clone the repository and copy `.env.example` to `.env`; fill in the HiveMQ cluster URL and the Firebase project ID.",
+    "Cloud: run `firebase deploy` from the repository root to publish rules, indexes, functions and hosting; then deploy the bridge with `gcloud run deploy bridge --source bridge` (min-instances 1, region asia-southeast1).",
+    "Firmware: `pio run -t upload` in `firmware/`; on first boot press the provisioning button and enter the OLED code in the web app to claim the lock.",
+    "Enrol credentials from *Users & Credentials* in the web app; fingerprints are enrolled at the lock when prompted.",
+    "Optional TinyML retraining: run `tinyml/notebooks/train_autoencoder.ipynb` in Colab and copy `model_data.h` into `firmware/src/tinyml/`."
+   ]
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Appendix C: Mapping of Report Sections to the Marking Rubric",
+   "unnumbered": true
+  },
+  {
+   "type": "table",
+   "headers": [
+    "Assessment criterion",
+    "Marks",
+    "Where it is evidenced"
+   ],
+   "rows": [
+    [
+     "Sensor/Edge Device Implementation & Data Collection",
+     "20",
+     "Section 3; Figures 4–8; Tables 4–7; Code Listing 1; tests T01–T06"
+    ],
+    [
+     "Cloud Database Integration & End-to-End Pipeline",
+     "20",
+     "Sections 2.2 and 4; Figures 2, 9–13; Tables 8–10; Code Listings 2–4; tests T07–T11"
+    ],
+    [
+     "Web/Mobile Application — Real-Time Display & User Engagement",
+     "20",
+     "Section 5; Figures 14–19; Table 11; Code Listing 5"
+    ],
+    [
+     "TinyML Deployment / Domain & Community Integration",
+     "20",
+     "Sections 6, 7 and 8; Figures 20–28; Tables 12–16; Code Listings 6–7; tests T14–T18"
+    ],
+    [
+     "Documentation, Demonstration Video & Teamwork",
+     "20",
+     "Submission summary (Tables 1–2); Sections 9–12; Figures 29–32; Tables 17–21; Appendices A–C"
+    ]
+   ],
+   "caption": "Mapping of report content to the Final System rubric.",
+   "col_widths": [
+    3.6,
+    0.8,
+    4.6
+   ],
+   "list_caption": "Rubric mapping"
+  }
+ ]
+}

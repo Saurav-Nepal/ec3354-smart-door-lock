@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartLock Dashboard</title>
+<style>
+  :root { --bg:#f4f5f7; --card:#fff; --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --dark:#1f2937;
+          --accent:#2563eb; --ok:#15803d; --bad:#b91c1c; --warn:#b45309; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 -apple-system, "Segoe UI", Inter, Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  .app { display:grid; grid-template-columns:220px 1fr; min-height:100vh; }
+  aside { background:var(--dark); color:#d1d5db; padding:18px 14px; }
+  .brand { color:#fff; font-weight:700; font-size:17px; display:flex; gap:8px; align-items:center; margin-bottom:22px; }
+  .brand .logo { width:28px; height:28px; border-radius:7px; background:#fff; color:var(--dark); display:grid; place-items:center; font-size:15px; }
+  nav a { display:flex; justify-content:space-between; padding:9px 10px; border-radius:7px; color:#d1d5db; text-decoration:none; margin-bottom:2px; }
+  nav a.on { background:#374151; color:#fff; font-weight:600; }
+  nav .pill { background:var(--bad); color:#fff; border-radius:10px; padding:0 7px; font-size:12px; }
+  .side-foot { margin-top:30px; font-size:12px; color:#9ca3af; border-top:1px solid #374151; padding-top:12px; }
+  main { padding:20px 26px; }
+  header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  h1 { font-size:21px; margin:0; } h2 { font-size:15px; margin:0 0 10px; }
+  .sub { color:var(--muted); font-size:13px; }
+  .user { display:flex; gap:10px; align-items:center; font-size:13px; }
+  .avatar { width:32px; height:32px; border-radius:50%; background:#d1d5db; display:grid; place-items:center; font-weight:700; }
+  .grid { display:grid; gap:14px; }
+  .cards { grid-template-columns:repeat(5,1fr); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .k { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  .v { font-size:24px; font-weight:700; margin-top:4px; }
+  .s { font-size:12px; color:var(--muted); margin-top:2px; }
+  .row2 { grid-template-columns:1.7fr 1fr; margin-top:14px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; color:var(--muted); font-weight:600; font-size:12px; padding:7px 8px; border-bottom:1px solid var(--line); }
+  td { padding:7px 8px; border-bottom:1px solid #f1f2f4; }
+  .tag { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; font-weight:600; border:1px solid; }
+  .g { color:var(--ok); border-color:#bbf7d0; background:#f0fdf4; } .d { color:var(--bad); border-color:#fecaca; background:#fef2f2; }
+  .w { color:var(--warn); border-color:#fde68a; background:#fffbeb; } .n { color:#374151; border-color:#e5e7eb; background:#f9fafb; }
+  .risk { font-weight:700; font-variant-numeric:tabular-nums; width:42px; height:42px; border-radius:9px; display:grid; place-items:center; font-size:16px; }
+  .r-hi { background:var(--bad); color:#fff; } .r-md { background:#fde68a; color:#78350f; } .r-lo { background:#e5e7eb; }
+  .alert { display:flex; gap:12px; align-items:center; padding:9px 0; border-bottom:1px solid #f1f2f4; }
+  .alert .t { font-weight:600; } .live { display:inline-flex; gap:6px; align-items:center; font-size:12px; color:var(--ok); font-weight:600; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px #dcfce7; }
+  a.btn { text-decoration:none; color:inherit; }
+  .btn { border:1px solid var(--line); background:#fff; border-radius:7px; padding:7px 12px; font-weight:600; font-size:13px; }
+  .btn.primary { background:var(--dark); color:#fff; border-color:var(--dark); } .btn.danger { background:var(--bad); color:#fff; border-color:var(--bad); }
+  .filters { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+  .filters span { border:1px solid var(--line); background:#fff; border-radius:7px; padding:6px 10px; font-size:13px; }
+  .mono { font-family: ui-monospace, Menlo, monospace; font-size:12px; }
+  .bar { height:8px; background:#e5e7eb; border-radius:5px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--dark); }
+  .heat { display:grid; grid-template-columns:repeat(24,1fr); gap:3px; }
+  .heat div { height:26px; border-radius:3px; }
+  .why li { margin:6px 0; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="logo">🔒</div>SmartLock</div>
+    <nav id="nav"></nav>
+    <div class="side-foot">Site: Residence 01<br>lock_front_01 · fw <span id="fw"></span><br>model <span id="mv"></span></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<script src="data.js"></script>
+<script>
+const D = window.DEMO, page = new URLSearchParams(location.search).get("page") || "dashboard";
+const $ = (h) => h;
+const fmtT = (iso) => iso.slice(11, 19), fmtD = (iso) => new Date(iso.slice(0,10)+"T00:00:00").toLocaleDateString("en-GB",{day:"2-digit",month:"short"});
+const tag = (r) => r === "granted" ? '<span class="tag g">granted</span>' : '<span class="tag d">denied</span>';
+const rcls = (r) => r >= 60 ? "r-hi" : r >= 30 ? "r-md" : "r-lo";
+const openAlerts = D.alerts.filter(a => a.status === "open");
+document.getElementById("fw").textContent = D.state.firmware;
+document.getElementById("mv").textContent = D.state.modelVersion;
+const pages = [["dashboard","Dashboard"],["history","History & Analytics"],["alerts","Alerts & Feedback"],["users","Users & Credentials"],
+  ["devices","Devices & Health"],["bookings","Guest Bookings"],["community","Community Board"],["engagement","Security Score"],["settings","Settings"]];
+document.getElementById("nav").innerHTML = pages.map(([k,l]) =>
+  `<a href="?page=${k}" class="${(page===k||(page==='alert'&&k==='alerts'))?'on':''}">${l}${k==='alerts'?`<span class="pill">${openAlerts.length}</span>`:''}</a>`).join("");
+const head = (t, s) => `<header><div><h1>${t}</h1><div class="sub">${s}</div></div>
+  <div class="user"><span class="live"><span class="dot"></span>Live · demo dataset</span><div>Aarati Nepal<br><span class="sub">Owner · MFA on</span></div><div class="avatar">AN</div></div></header>`;
+
+function chart14() {
+  const W = 640, H = 210, pad = 30, days = D.daily.slice(-14), mx = Math.max(...days.map(d => d.granted + d.denied)) + 2;
+  const bw = (W - pad - 10) / days.length;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+  for (let y = 0; y <= mx; y += 4) { const yy = H - 24 - (y / mx) * (H - 40);
+    s += `<line x1="${pad}" x2="${W}" y1="${yy}" y2="${yy}" stroke="#eef0f2"/><text x="${pad-6}" y="${yy+4}" font-size="10" text-anchor="end" fill="#6b7280">${y}</text>`; }
+  days.forEach((d, i) => { const x = pad + 6 + i * bw, hg = (d.granted / mx) * (H - 40), hd = (d.denied / mx) * (H - 40), base = H - 24;
+    s += `<rect x="${x}" y="${base-hg}" width="${bw-8}" height="${hg}" rx="2" fill="#9ca3af"/>`;
+    if (d.denied) s += `<rect x="${x}" y="${base-hg-hd}" width="${bw-8}" height="${hd}" rx="2" fill="#b91c1c"/>`;
+    s += `<text x="${x+(bw-8)/2}" y="${H-8}" font-size="10" text-anchor="middle" fill="#6b7280">${fmtD(d.date).slice(0,2)}</text>`; });
+  return s + `</svg><div class="sub">■ granted &nbsp; <span style="color:#b91c1c">■</span> denied — read from <span class="mono">daily/{date}</span> (14 reads)</div>`;
+}
+
+function dashboard() {
+  const st = D.state, today = D.daily[D.daily.length - 1];
+  const ev = [...D.events].reverse().slice(0, 9);
+  return head("Dashboard", "Residence 01 · front door · updated " + fmtT(st.lastSeen)) + `
+  <div class="grid cards">
+    <div class="card"><div class="k">Front door</div><div class="v">🔒 LOCKED</div><div class="s">bolt confirmed by device</div></div>
+    <div class="card"><div class="k">Door leaf</div><div class="v">CLOSED</div><div class="s">reed switch · 21:42</div></div>
+    <div class="card"><div class="k">Battery</div><div class="v">${st.batteryPct} %</div><div class="s">on mains · ≈ 31 h backup</div></div>
+    <div class="card"><div class="k">Today</div><div class="v">${today.granted} <span style="font-size:15px;color:#15803d">✓</span> / ${today.denied} <span style="font-size:15px;color:#b91c1c">✗</span></div><div class="s">granted / denied</div></div>
+    <div class="card"><div class="k">Security score</div><div class="v">${D.engagement.score}<span style="font-size:14px"> / 100</span></div><div class="s">${D.engagement.badge} · ${D.engagement.streakWeeks}-week streak</div></div>
+  </div>
+  <div class="grid row2">
+    <div class="card"><h2>Access events — last 14 days</h2>${chart14()}</div>
+    <div class="card"><h2>Risk queue <span class="sub">(${openAlerts.length} open)</span></h2>
+      ${openAlerts.slice(0,4).map(a => `<div class="alert"><div class="risk ${rcls(a.risk)}">${a.risk}</div>
+        <div><div class="t">${a.summary}</div><div class="sub">${fmtD(a.createdAt)} ${fmtT(a.createdAt)} · ${a.method}</div></div></div>`).join("")}
+      <div style="display:flex;gap:8px;margin-top:10px"><a class="btn" href="?page=alert">Review top alert</a><span class="btn danger">Lock down</span></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px"><h2>Live event stream <span class="sub">(onSnapshot · newest first)</span></h2>
+    <table><tr><th>Time</th><th>Date</th><th>User</th><th>Method</th><th>Result</th><th>Edge score</th><th>Risk</th><th>Battery</th></tr>
+    ${ev.map(e => `<tr><td class="mono">${fmtT(e.deviceTime)}</td><td>${fmtD(e.deviceTime)}</td><td>${e.userName}</td><td>${e.method}</td><td>${tag(e.result)}</td>
+      <td class="mono">${e.edgeScore.toFixed(2)}</td><td><b>${e.risk}</b></td><td>${e.batteryPct}%</td></tr>`).join("")}</table></div>`;
+}
+
+function history() {
+  const ev = [...D.events].reverse().slice(0, 14), hours = Array(24).fill(0), den = Array(24).fill(0);
+  D.events.forEach(e => { const h = +e.deviceTime.slice(11,13); hours[h]++; if (e.result === "denied") den[h]++; });
+  const mx = Math.max(...hours), byM = {};
+  D.events.forEach(e => byM[e.method] = (byM[e.method] || 0) + 1);
+  const tot = D.events.length;
+  return head("History & Analytics", `${tot} events · 16 – 30 Nov 2026 · paged query, 25 per page`) + `
+  <div class="filters"><span>User: All ▾</span><span>Method: All ▾</span><span>Result: All ▾</span><span>📅 16 Nov – 30 Nov</span><span class="btn">⬇ Export CSV</span></div>
+  <div class="grid" style="grid-template-columns:1.6fr 1fr">
+    <div class="card"><h2>Access history</h2>
+      <table><tr><th>Date</th><th>Time</th><th>User</th><th>Method</th><th>Result</th><th>Fails</th><th>Dwell</th><th>Risk</th></tr>
+      ${ev.map(e => `<tr><td>${fmtD(e.deviceTime)}</td><td class="mono">${fmtT(e.deviceTime)}</td><td>${e.userName}</td><td>${e.method}</td><td>${tag(e.result)}</td>
+        <td>${e.failStreak}</td><td>${e.dwellSeconds}s</td><td><b>${e.risk}</b></td></tr>`).join("")}</table>
+      <div class="sub" style="margin-top:8px">Showing 1–14 of ${tot} · ‹ 1 2 3 4 5 6 ›</div></div>
+    <div class="grid">
+      <div class="card"><h2>When is the door used?</h2><div class="heat">
+        ${hours.map((v,h) => `<div title="${h}:00" style="background:rgba(31,41,55,${0.08 + 0.92*v/mx});${den[h]?'outline:2px solid #b91c1c;':''}"></div>`).join("")}</div>
+        <div class="sub" style="display:flex;justify-content:space-between;margin-top:4px"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
+        <div class="sub" style="margin-top:6px">Darker = more entries · red outline = denied attempts (01–03 h cluster)</div></div>
+      <div class="card"><h2>Credential methods</h2>${Object.entries(byM).sort((a,b)=>b[1]-a[1]).map(([m,v]) =>
+        `<div style="display:flex;justify-content:space-between;font-size:13px"><span>${m}</span><span>${v} · ${Math.round(100*v/tot)}%</span></div><div class="bar" style="margin:3px 0 8px"><i style="width:${100*v/tot}%"></i></div>`).join("")}</div>
+      <div class="card"><h2>Governance</h2><table>
+        <tr><td>Credentials unused for 60 days</td><td><span class="tag w">2</span></td></tr>
+        <tr><td>Active guest PINs</td><td><span class="tag n">1 · expires 2 Dec</span></td></tr>
+        <tr><td>Battery trend (min / day)</td><td>${D.daily[0].batteryMin}% → ${D.daily[D.daily.length-1].batteryMin}%</td></tr>
+        <tr><td>Fingerprint false rejects (14 d)</td><td>${D.events.filter(e=>e.method==='fingerprint'&&e.result==='denied').length}</td></tr></table></div>
+    </div></div>`;
+}
+
+function alertPage() {
+  const a = D.alerts[0], e = D.events.find(x => x.eventId === a.eventId);
+  const labels = {failed_attempts:"3 failed attempts immediately before", unusual_hour:"03:12 — outside Aarati's usual 07:30–08:15 / 17:30–19:00 windows",
+    method_change:"Keypad instead of usual fingerprint", edge_model_agrees:"On-device TinyML also flagged it (edgeScore " + e.edgeScore.toFixed(2) + ")"};
+  return head("Alert detail", "alerts/" + a.alertId + " · raised by scoreEvent") + `
+  <div class="grid" style="grid-template-columns:1.2fr 1fr">
+    <div class="card"><div style="display:flex;gap:14px;align-items:center"><div class="risk r-hi" style="width:64px;height:64px;font-size:26px">${a.risk}</div>
+      <div><div style="font-size:18px;font-weight:700">Night entry with PIN after 3 failed attempts</div>
+      <div class="sub">${fmtD(e.deviceTime)} 2026 · ${fmtT(e.deviceTime)} · front door · ${e.userName}</div></div></div>
+      <h2 style="margin-top:18px">Why this was flagged</h2><ul class="why">${Object.entries(a.attribution).map(([k,p]) => `<li><b>+${p}</b> &nbsp;${labels[k]||k}</li>`).join("")}</ul>
+      <div class="sub">The door opened because the PIN was valid. The model never denies a valid credential; it only alerts.</div>
+      <h2 style="margin-top:18px">Was this you?</h2>
+      <div style="display:flex;gap:10px"><span class="btn primary">✓ This was me</span><span class="btn danger">✗ Not me — lock down</span><span class="btn">Add a note</span></div>
+      <div class="sub" style="margin-top:8px">Your answer is saved to <span class="mono">alerts/${a.alertId}.feedback</span> and used to measure alert precision and retrain the model.</div></div>
+    <div class="grid">
+      <div class="card"><h2>Event sequence</h2><table>${D.events.filter(x => x.deviceTime.slice(0,13) === e.deviceTime.slice(0,13)).map(x =>
+        `<tr><td class="mono">${fmtT(x.deviceTime)}</td><td>${x.method}</td><td>${tag(x.result)}</td><td class="mono">edge ${x.edgeScore.toFixed(2)}</td></tr>`).join("")}</table></div>
+      <div class="card"><h2>Event record</h2><table>
+        <tr><td>eventId</td><td class="mono">${e.eventId.slice(0,18)}…</td></tr><tr><td>seq</td><td class="mono">${e.seq}</td></tr>
+        <tr><td>dwellSeconds</td><td class="mono">${e.dwellSeconds}</td></tr><tr><td>battery / power</td><td class="mono">${e.batteryPct}% · ${e.powerSource}</td></tr>
+        <tr><td>prevHash</td><td class="mono">${e.prevHash.slice(0,20)}…</td></tr><tr><td>hash chain</td><td><span class="tag g">verified</span></td></tr></table></div>
+      <div class="card"><h2>Notified</h2><div class="sub">FCM web push · Telegram (Aarati, Raj) · 03:12:41 — acknowledged 03:13:05</div></div>
+    </div></div>`;
+}
+
+function community() {
+  const g = D.engagement;
+  return head("Community & Security Score", "Opt-in sharing · anonymised by the server before publishing") + `
+  <div class="grid" style="grid-template-columns:1fr 1.25fr">
+    <div class="card"><h2>Home Security Score</h2>
+      <div style="display:flex;align-items:baseline;gap:10px"><div style="font-size:44px;font-weight:800">${g.score}</div><div class="sub">/ 100 · ${g.badge} · 🔥 ${g.streakWeeks}-week streak</div></div>
+      ${g.components.map(([n,max,v]) => `<div style="display:flex;justify-content:space-between;font-size:13px;margin-top:8px"><span>${n}</span><span>${v}/${max}</span></div>
+        <div class="bar"><i style="width:${100*v/max}%"></i></div>`).join("")}
+      <div style="margin-top:14px;padding:10px;border:1px dashed #9ca3af;border-radius:8px;font-size:13px"><b>Next step (+6):</b> revoke 2 credentials unused for 60 days. <span class="btn" style="margin-left:6px">Review</span></div>
+      <h2 style="margin-top:16px">Badges</h2><div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="tag n">🥉 Bronze Guardian</span><span class="tag n">🥈 Silver Guardian</span><span class="tag" style="opacity:.45">🥇 Gold Guardian</span><span class="tag" style="opacity:.45">🛡 Community Sentinel 3/5</span></div>
+      <div class="sub" style="margin-top:12px">Score history: ${g.history.join(" → ")}</div></div>
+    <div class="card"><h2>Community Board <span class="sub">— nearby signals</span></h2>
+      ${D.community.map(c => `<div style="border:1px solid var(--line);border-radius:9px;padding:11px 13px;margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between"><b>${c.signal}</b><span class="sub">${c.age}</span></div>
+        <div class="sub">${c.area} · reported by ${c.sites} site${c.sites>1?'s':''}</div>
+        <div style="font-size:13px;margin-top:6px">💡 ${c.tip}</div>
+        <div style="margin-top:8px;display:flex;gap:8px"><span class="btn">▲ Helpful · ${c.helpful}</span><span class="btn">Add tip</span></div></div>`).join("")}
+      <div class="sub">Shared fields: area, hour bucket, signal type. Never shared: names, userRef, exact time, address.</div></div>
+  </div>`;
+}
+
+const R = {dashboard, history, alert: alertPage, alerts: alertPage, community, engagement: community};
+document.getElementById("main").innerHTML = (R[page] || dashboard)();
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><style>
+  body{margin:0;background:#fff;font:13px/1.5 Menlo,ui-monospace,monospace;color:#111}
+  .w{padding:22px 26px}.t{font:600 17px -apple-system,Segoe UI,sans-serif;margin-bottom:4px}.s{color:#555;margin-bottom:14px;font-family:-apple-system,sans-serif}
+  .b{border:1px solid #bbb;border-radius:6px;padding:12px 14px;margin-bottom:14px;background:#f7f7f7}.k{color:#555}
+  table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:5px 8px;text-align:left}th{font-family:-apple-system,sans-serif;color:#444}
+  .g{display:grid;grid-template-columns:1fr 1.35fr;gap:14px}.h{color:#555}</style><div class="w">
+  <div class="t">Cloud Firestore read-back — project iot-final-sem · database (default) · asia-southeast1</div>
+  <div class="s">Fetched live through the Firestore REST API (v1) at 2026-12-01 08:23:05 UTC · timestamps in UTC</div>
+  <div class="b">GET firestore.googleapis.com/v1/projects/iot-final-sem/databases/(default)/documents/sites/site_res01/{events|alerts|daily|users}<br>
+  <span class="k">→ document counts:</span> events 127 · alerts 8 · daily 15 · users 5</div>
+  <div class="g"><div class="b"><b>GET …/sites/site_res01/alerts/al_9db29ef5</b><br><br>
+  name: sites/site_res01/alerts/al_9db29ef5<br>risk: 95<br>summary: "night keypad after 3 fails"<br>status: "open"<br>method: "keypad"<br>
+  createdAt: 2026-11-20T21:27:34Z<br>attribution: {<br>&nbsp;&nbsp;unusual_hour: 12<br>&nbsp;&nbsp;method_change: 8<br>&nbsp;&nbsp;failed_attempts: 20<br>&nbsp;&nbsp;edge_model_agrees: 5<br>}<br>eventId: "9db29ef5-488e-4586-b3d4…"<br>
+  createTime: 2026-12-01T08:20:06.350103Z<br>updateTime: 2026-12-01T08:20:06.350103Z</div>
+  <div class="b"><b>POST …/sites/site_res01:runQuery</b> &nbsp;<span class="k">events ORDER BY seq DESC LIMIT 7</span><br><br>
+  <table><tr><th>seq</th><th>deviceTime (UTC)</th><th>userRef</th><th>method</th><th>result</th><th>edge</th><th>risk</th><th>prevHash</th></tr><tr><td>18127</td><td>2026-11-30 16:04:38</td><td>u_88f0</td><td>rfid</td><td>granted</td><td>0.24</td><td>1</td><td class="h">5500ca8b259e…</td></tr><tr><td>18126</td><td>2026-11-30 15:57:50</td><td>u_7c41</td><td>fingerprint</td><td>granted</td><td>0.25</td><td>2</td><td class="h">3cdb58d6cbcc…</td></tr><tr><td>18125</td><td>2026-11-30 13:09:13</td><td>u_3e02</td><td>nfc</td><td>granted</td><td>0.23</td><td>1</td><td class="h">f086c6bf2ddb…</td></tr><tr><td>18124</td><td>2026-11-30 11:53:07</td><td>u_7c41</td><td>fingerprint</td><td>granted</td><td>0.13</td><td>0</td><td class="h">74703d454801…</td></tr><tr><td>18123</td><td>2026-11-30 09:27:29</td><td>u_51bd</td><td>fingerprint</td><td>granted</td><td>0.14</td><td>0</td><td class="h">caa3d4f8e413…</td></tr><tr><td>18122</td><td>2026-11-30 07:14:30</td><td>u_88f0</td><td>rfid</td><td>granted</td><td>0.20</td><td>0</td><td class="h">f22671d53194…</td></tr><tr><td>18121</td><td>2026-11-30 03:10:36</td><td>u_3e02</td><td>rfid</td><td>granted</td><td>0.23</td><td>9</td><td class="h">c25fb59dffd8…</td></tr></table></div></div></div>
