@@ -1595,7 +1595,7 @@
     [
      "On-device inference latency",
      "< 5 ms",
-     "to be read from the device log"
+     "≈ 0.05–0.2 ms estimated (774 MACs at 240 MHz plus interpreter overhead); 9 µs measured for the same int8 model on the development laptop; device log value pending"
     ]
    ],
    "caption": "TinyML evaluation against the acceptance targets.",

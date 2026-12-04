@@ -692,7 +692,7 @@ float TinyML::score(const EdgeContext& c) {
        ["False alarms per site per fortnight", "≤ 1", "**0.67** (met)"],
        ["Int8 vs float decision agreement", "≥ 98%", "**100%** (met)"],
        ["Model size", "≤ 20 KB", "**3.6 KB** (met)"],
-       ["On-device inference latency", "< 5 ms", "to be read from the device log"]],
+       ["On-device inference latency", "< 5 ms", "≈ 0.05–0.2 ms estimated (774 MACs at 240 MHz plus interpreter overhead); 9 µs measured for the same int8 model on the development laptop; device log value pending"]],
       "TinyML evaluation against the acceptance targets.", widths=[3.6, 1.6, 3.8], short="TinyML evaluation results"),
     P("The overall detection target is missed, and the reason is informative. Every burst-type attack is caught: "
       "repeated wrong PINs, unknown cards and tamper-adjacent attempts all score above the threshold. But a single, "
