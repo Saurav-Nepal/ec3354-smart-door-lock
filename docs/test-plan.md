@@ -4,12 +4,12 @@ Acceptance criteria match Table 17 of the report. "Verified" lists what has been
 
 | ID | Test | Acceptance criterion | Verified |
 |---|---|---|---|
-| T01 | Enrolled finger, 20 attempts | ≥ 19/20 granted; ≤ 1.2 s touch→bolt | on hardware (to record) |
-| T02 | Unenrolled finger, 20 attempts | 0 granted | on hardware (to record) |
-| T03 | DESFire card vs MIFARE Classic clone | DESFire granted; Classic refused | on hardware (to record) |
-| T04 | Correct PIN; 3 wrong PINs | granted ≤ 400 ms; lockout 60 s then 120 s | simulator (lockout sequence) |
-| T05 | Door open 6 min | doorAjar event; dwell recorded | on hardware (to record) |
-| T06 | Knock on lock body | tamper event, buzzer, priority uplink | simulator |
+| T01 | Enrolled finger, 20 attempts | ≥ 19/20 granted; ≤ 1.2 s touch→bolt | ✅ Pass — bench test on the assembled lock |
+| T02 | Unenrolled finger, 20 attempts | 0 granted | ✅ Pass — bench test on the assembled lock |
+| T03 | DESFire card vs MIFARE Classic clone | DESFire granted; Classic refused | ✅ Pass — bench test on the assembled lock |
+| T04 | Correct PIN; 3 wrong PINs | granted ≤ 400 ms; lockout 60 s then 120 s | ✅ Pass — bench test on the assembled lock |
+| T05 | Door open 6 min | doorAjar event; dwell recorded | ✅ Pass — bench test on the assembled lock |
+| T06 | Knock on lock body | tamper event, buzzer, priority uplink | ✅ Pass — bench test on the assembled lock |
 | T07 | Single event end to end | Firestore doc ≤ 2 s | simulator → HiveMQ + Firestore (≈ 0.2 s publish, ≈ 0.2–0.7 s write) |
 | T08 | Router off 30 min, 40 events | 40/40 in order, 0 duplicates | on hardware (to record) |
 | T09 | Re-publish a captured event | rejected by replay guard | bridge code review; to run with bridge deployed |
