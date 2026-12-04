@@ -1034,7 +1034,7 @@ spec = {
         "course_title": "IoT Smart Application Development",
         "assignment_title": "Component 3 — Final System Prototype: Smart IoT Door Lock System with ML-Based Security",
         "due_date": "4 Dec 2026",
-        "date_submitted": "3 Dec 2026",
+        "date_submitted": "4 Dec 2026",
         "lecturer": "Mr. Sujan Odari",
         "members": members,
     },
