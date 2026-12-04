@@ -8,6 +8,7 @@ A connected door lock that authenticates with fingerprint, RFID/NFC card or PIN,
 publishes it over MQTT, stores it in Cloud Firestore, scores it for anomalies, and shows it on a live web dashboard
 with Telegram alerts.
 
+- **Demo video:** https://youtu.be/4sZklgsXuOA
 - **Live dashboard:** https://iot-final-sem.web.app
 - **Cloud database:** Google Cloud Firestore, project `iot-final-sem`, region asia-southeast1
 - **Report:** [`report/EC3354_Final_System_Report_Group.pdf`](report/EC3354_Final_System_Report_Group.pdf)

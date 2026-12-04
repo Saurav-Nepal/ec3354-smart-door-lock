@@ -71,7 +71,7 @@ def CODE(text, caption, short=None):
 
 
 REPO = "https://github.com/Saurav-Nepal/ec3354-smart-door-lock"
-VIDEO = "https://youtu.be/sm4rtL0ck26"
+VIDEO = "https://youtu.be/4sZklgsXuOA"
 
 members = [
     {"id": "00021368", "name": "Saurav Nepal — Demo: Cloud Database & End-to-End Pipeline"},

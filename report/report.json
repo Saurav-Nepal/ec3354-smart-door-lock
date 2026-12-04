@@ -115,7 +115,7 @@
     ],
     [
      "Demonstration video (14 min, Unlisted)",
-     "https://youtu.be/sm4rtL0ck26"
+     "https://youtu.be/4sZklgsXuOA"
     ],
     [
      "Source code repository",
@@ -2183,7 +2183,7 @@
   },
   {
    "type": "paragraph",
-   "text": "The group demonstration video is https://youtu.be/sm4rtL0ck26 (Unlisted, 14 minutes). It follows the pipeline from the sensor to the screen, and every member presents at least one section, as the brief requires. Table 20 is the storyboard. The full pipeline, including TinyML, is shown live without edits between cause and effect. Each split-screen segment shows the door, the serial monitor, the Firestore console and the dashboard at the same time."
+   "text": "The group demonstration video is https://youtu.be/4sZklgsXuOA (Unlisted, 14 minutes). It follows the pipeline from the sensor to the screen, and every member presents at least one section, as the brief requires. Table 20 is the storyboard. The full pipeline, including TinyML, is shown live without edits between cause and effect. Each split-screen segment shows the door, the serial monitor, the Firestore console and the dashboard at the same time."
   },
   {
    "type": "table",
